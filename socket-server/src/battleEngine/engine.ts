@@ -606,13 +606,14 @@ export function processTurn(
     // Playback starts after resolution, so only successful moves get a clip.
     // A traveling strike belongs to the damage frame, including a hit on a substitute.
     const animation = move.animation?.trim().toLowerCase();
-    const strikeAnimation = strikeFor(animation);
+    const flowers = animation === "field_of_flowers";
+    const strikeAnimation = flowers ? undefined : strikeFor(animation);
     const onConnected = () => {
       if (move.moveSound) announcement.moveSound = move.moveSound;
       const name = move.animation?.trim();
       if (animation === "compass_needle") {
         announcement.castAnimation = animation;
-      } else if (name && !strikeAnimation) {
+      } else if (name && !flowers && !strikeAnimation) {
         // Entry hazards start counting after the cast round. The trap owns its expiry.
         if (animation === "frozen_lotuses") {
           const side = attacker.player === "Player 1" ? "Player 2" : "Player 1";
@@ -862,10 +863,17 @@ export function processTurn(
         const existing = defender.status;
         for (const row of statuses) {
           if (defender.status) break;
-          log.push(...processSecondaryEffect(
+          const statusLogs = processSecondaryEffect(
             { type: statusTypes[row.effectname], target: "TARGET", chance: row.accuracy },
             attacker, defender, damageDealt, partyMember, !isDamaging
-          ));
+          );
+          for (const event of statusLogs) {
+            if (flowers && event.statusUpdate?.status === "sleep") {
+              event.actorDeckid = attacker.deckid;
+              event.strikeAnimation = "field_of_flowers";
+            }
+            log.push(event);
+          }
         }
         if (!isDamaging && (existing || !defender.status)) {
           log.push({ type: "status", targetDeckids: [defender.deckid],

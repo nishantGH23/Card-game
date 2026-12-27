@@ -2899,7 +2899,7 @@
       "contact": false,
       "exceptionHandler": null,
       "moveSound": null,
-      "animation": null,
+      "animation": "zoltraak",
       "cooldown": 0,
       "description": "Fire a precise magic bolt at one fighter for special damage. 90 power, 100% accuracy.",
       "relatedCharacters": [
@@ -2943,7 +2943,7 @@
       "contact": false,
       "exceptionHandler": null,
       "moveSound": null,
-      "animation": null,
+      "animation": "judradjim",
       "cooldown": 2,
       "description": "Call lightning down on both opponents. Each hit has a 30% chance to paralyze. 80 power, 90% accuracy per target. 2-turn cooldown.",
       "relatedCharacters": [
@@ -3035,7 +3035,7 @@
       "contact": false,
       "exceptionHandler": null,
       "moveSound": null,
-      "animation": null,
+      "animation": "field_of_flowers",
       "cooldown": 3,
       "description": "Put one fighter to sleep if it has no major status condition. Deals no damage. 70% accuracy. 3-turn cooldown.",
       "relatedCharacters": [

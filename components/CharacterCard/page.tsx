@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffectReader } from "@/components/useEffectReader";
+
 import { TypeBadge } from "@/components/CombatType";
 import { useState } from "react";
 import { AiOutlineInfoCircle } from "react-icons/ai";
@@ -39,6 +41,7 @@ export default function CharacterCard({
   onInspect?: (id: number) => void;
   onSelectionChange: (id: number, data: { name: string; moves: Move[] }) => void;
 }) {
+  const reader = useEffectReader();
   const [flipped, setFlipped] = useState(false);
   const [localMoves, setLocalMoves] = useState<Move[]>(character.movePool.slice(0, 4));
   const selectedMoves = equippedMoves && equippedMoves.length > 0 ? equippedMoves : localMoves;
@@ -88,6 +91,7 @@ export default function CharacterCard({
 
   return (
     <TooltipProvider>
+      {reader.panel}
       <div
         className="picker-card relative select-none transition-all duration-300 ease-out hover:-translate-y-1.5 hover:scale-[1.03]"
         style={{ perspective: "1000px" }}
@@ -246,6 +250,7 @@ export default function CharacterCard({
                   {character.abilities.map((ability, idx) => (
                     <div
                       key={ability.id || idx}
+                      {...reader.ability(ability)}
                       className="flex items-center justify-between text-[10px] bg-black/35 border border-white/10 rounded-md px-2 py-1"
                     >
                       <span className="truncate font-medium">✨ {ability.name}</span>
@@ -272,6 +277,7 @@ export default function CharacterCard({
                 {selectedMoves.map((move, idx) => (
                   <li
                     key={idx}
+                    {...reader.move(move)}
                     onClick={(e) => handleMoveClick(e, idx)}
                     data-combat={move.combatType} className="type-move flex items-center justify-between text-[10px] font-semibold px-2 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 cursor-pointer transition"
                   >

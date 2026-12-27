@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffectReader } from "@/components/useEffectReader";
+
 import { TypeBadge, TypeMatchups } from "@/components/CombatType";
 import React, { useState } from "react";
 import { ArrowLeft, Heart, Shield, Sparkles, Sword, Zap, AlertCircle, RotateCcw, Check } from "lucide-react";
@@ -49,6 +51,7 @@ export default function CharacterDetailsView({
   onBack: () => void;
   onSaveLoadout: (characterId: number, moves: MoveItem[]) => void;
 }) {
+  const reader = useEffectReader();
   const [equipped, setEquipped] = useState<MoveItem[]>(
     initialMoves.length > 0 ? initialMoves : character.movePool.slice(0, 4)
   );
@@ -99,6 +102,7 @@ export default function CharacterDetailsView({
 
   return (
     <div className="relative flex flex-col bg-gradient-to-br from-[#171516] via-[#201717] to-black text-white overflow-y-auto max-h-[84vh] rounded-2xl p-4 sm:p-6">
+      {reader.panel}
       {/* Ambient background glow matching character theme */}
       <div
         className="pointer-events-none absolute inset-0 opacity-20 blur-3xl -z-10"
@@ -190,6 +194,7 @@ export default function CharacterDetailsView({
                 character.abilities.map((ab, idx) => (
                   <div
                     key={ab.id || idx}
+                    {...reader.ability(ab)}
                     className="p-3 rounded-xl bg-black/40 border border-white/10 space-y-1"
                   >
                     <div className="flex items-center gap-1.5 text-xs font-bold text-white uppercase tracking-wide">
@@ -298,6 +303,7 @@ export default function CharacterDetailsView({
                 return (
                   <div
                     key={m.name}
+                    {...reader.move(m)}
                     onClick={() => handleUnequip(m.name)}
                     className={`flex items-center justify-between p-2.5 rounded-xl border cursor-pointer transition ${
                       isInspected
@@ -340,6 +346,7 @@ export default function CharacterDetailsView({
                   return (
                     <div
                       key={m.name}
+                      {...reader.move(m)}
                       onClick={() => handleEquip(m)}
                       className="flex items-center justify-between p-2 rounded-xl bg-white/[0.03] hover:bg-white/10 border border-white/10 cursor-pointer transition"
                     >

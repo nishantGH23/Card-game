@@ -1080,7 +1080,7 @@ test("Compass Needle animates once over the caster without a field or damage ani
 });
 
 for (const [fighterId, moveId, animation] of [
-  [11, 51, "demon_kick"], [7, 32, "giant_punch"], [1, 17, "violet_nova"], [2, 4, "fire_arrow"], [6, 27, "spiral_sphere"],
+  [12, 55, "zoltraak"], [12, 56, "judradjim"], [11, 51, "demon_kick"], [7, 32, "giant_punch"], [1, 17, "violet_nova"], [2, 4, "fire_arrow"], [6, 27, "spiral_sphere"],
   [4, 36, "ice_fan"], [9, 39, "serious_punch"], [2, 49, "black_flash"], [1, 49, "black_flash"],
   [3, 20, "annihilation_type"], [1, 10, "lapse_blue"], [1, 19, "reversal_red"],
 ]) {
@@ -1287,4 +1287,36 @@ test("Frieren's spells target the correct slots and apply damage, status and boo
   assert.equal(cast(58).player2Deck[0].status, "sleep");
   const mana = cast(59, mage).player1Deck[0].statStages;
   assert.deepEqual([mana.spAttack, mana.speed], [1, 1]);
+});
+
+test("Judradjim only strikes active opponents that it actually hits", t => {
+  const { mage, enemy, state } = frierenBattle();
+  const spell = mage.character.movePool.find(m => m.id === 56);
+  const cast = () => processTurn(state, [actionBy(mage, spell, enemy)]).log
+    .filter(e => e.strikeAnimation === "judradjim").map(e => strikeCue(e).target);
+  t.mock.method(Math, "random", () => .5);
+  assert.deepEqual(cast(), [enemy.deckid, "second"]);
+  enemy.statStages = { ...enemy.statStages, evasiveness: 6 };
+  assert.deepEqual(cast(), ["second"]);
+});
+
+test("Field of Flowers only blooms on newly applied sleep", t => {
+  let roll = .5;
+  t.mock.method(Math, "random", () => roll);
+  const { mage, enemy, state } = frierenBattle();
+  const spell = mage.character.movePool.find(m => m.id === 58);
+  const cast = () => {
+    const { log } = processTurn(state, [actionBy(mage, spell, enemy)]);
+    assert.ok(!log.some(e => e.fieldAnimation));
+    return log.filter(e => e.strikeAnimation === "field_of_flowers").map(strikeCue);
+  };
+  assert.deepEqual(cast(), [{ source: mage.deckid, target: enemy.deckid, critical: false }]);
+  roll = .9;
+  assert.deepEqual(cast(), []);
+  roll = .5;
+  enemy.substituteHP = 10;
+  assert.deepEqual(cast(), []);
+  enemy.substituteHP = 0;
+  enemy.status = "burn";
+  assert.deepEqual(cast(), []);
 });

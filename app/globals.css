@@ -4,6 +4,13 @@
 @import "./game.css";
 @import "./types.css";
 
+[data-effect-reader] {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {

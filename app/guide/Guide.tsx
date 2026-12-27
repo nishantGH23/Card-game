@@ -155,6 +155,7 @@ function Lab({page,roster}:{page:number;roster:Fighter[]}) {
     </>;
     case 2:return <>
       <p>Your fighters are below the VS sign. Choose a move or a switch for each active fighter. Confirm Moves locks your choices. Both sides choose before the round resolves.</p>
+      <p>Press and hold a move or ability for half a second to read its effects without selecting it. Tap outside the panel to close it.</p>
       <div className="practice"><small>Practice · one attack</small>
       <div className="targets">{[2,3].map((id,i)=><button key={id} disabled={step!==1} onClick={()=>{setSlot(i);setStep(2)}}>
         <Portrait fighter={roster[id]}/><meter min="0" max="160" value={step===3&&slot===i?112:160}/>{step===3&&slot===i?112:160} / 160 HP</button>)}</div>

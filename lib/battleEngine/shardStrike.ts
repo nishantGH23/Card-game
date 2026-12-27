@@ -1,5 +1,8 @@
 import type { BattleLogEntry } from "../../app/types";
 
+import { fieldOfFlowers } from "./fieldOfFlowers";
+import { zoltraak } from "./zoltraak";
+import { judradjim } from "./judradjim";
 import { demonKick } from "./demonKick";
 import { drawBlue, drawRed, POLAR_FLIGHT, POLAR_BURST } from "./polarStrikes";
 import { drawBlackFlash, FLASH_FLIGHT, FLASH_BURST } from "./blackFlash";
@@ -14,6 +17,9 @@ import { drawNova, NOVA_FLIGHT, NOVA_BURST } from "./violetNova";
 import { drawAnnihilation, ANNIHILATION_FLIGHT, ANNIHILATION_BURST } from "./compassArt";
 
 const strikes = {
+  field_of_flowers: fieldOfFlowers,
+  zoltraak,
+  judradjim,
   demon_kick: demonKick,
   annihilation_type: { draw: drawAnnihilation, flight: ANNIHILATION_FLIGHT, burst: ANNIHILATION_BURST, recoil: 17 },
   lapse_blue: { draw: drawBlue, flight: POLAR_FLIGHT, burst: POLAR_BURST, recoil: -13 },
@@ -32,6 +38,12 @@ const TAU = 2 * Math.PI;
 
 // The preceding log event supplies the flight time. Never extend a server round.
 export function strikeCue(entry: BattleLogEntry | undefined) {
+  if (entry?.strikeAnimation === "field_of_flowers") {
+    if (entry.actorDeckid && entry.type === "status" && entry.statusUpdate?.status === "sleep") {
+      return { source: entry.actorDeckid, target: entry.statusUpdate.deckid, critical: false };
+    }
+    return;
+  }
   if (!entry?.actorDeckid || entry.type !== "effect" ||
       (entry.sound !== "hit" && entry.sound !== "crit")) return;
   const target = entry.targetDeckids?.[0];
@@ -138,7 +150,7 @@ export function queueStrike(canvas: HTMLCanvasElement | null, next: BattleLogEnt
         }
       }
       if (elapsed >= 0) {
-        if (!recoil && to.animate) {
+        if (!recoil && to.animate && strike?.recoil !== 0) {
           const push = (strike?.recoil ?? (cue.critical ? 12 : 7)) / distance;
           recoil = to.animate([
             { transform: "none" },

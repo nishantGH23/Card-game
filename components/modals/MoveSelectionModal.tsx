@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffectReader } from "@/components/useEffectReader";
+
 import { TypeBadge } from "@/components/CombatType";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -19,6 +21,7 @@ export default function MoveSelectionModal({
   movePool: Move[];
   onSelect: (move: Move) => void;
 }) {
+  const reader = useEffectReader();
   const handleSelect = (move: Move) => {
     onSelect(move); // Pass selected move back to CharacterCard
     onClose(); // Close modal immediately after selection
@@ -27,6 +30,7 @@ export default function MoveSelectionModal({
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-md">
+        {reader.panel}
         <DialogHeader>
           <DialogTitle>Select a Move</DialogTitle>
         </DialogHeader>
@@ -36,6 +40,7 @@ export default function MoveSelectionModal({
           {movePool.map((move, idx) => (
             <div
               key={idx}
+              {...reader.move(move)}
               data-combat={move.combatType} className="type-move flex items-center justify-between p-2 rounded-lg border border-white/15 hover:bg-white/5 transition"
             >
               <div>

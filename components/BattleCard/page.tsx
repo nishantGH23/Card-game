@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffectReader } from "@/components/useEffectReader";
+
 import { TypeBadge } from "@/components/CombatType";
 import { Move, Character, type StatStages } from "@/app/types";
 import { useState } from "react";
@@ -47,6 +49,7 @@ export default function BattleCard({
   isGlowing = false,
   isTargetGlowing = false,
 }: BattleCardProps) {
+  const reader = useEffectReader();
   const [flipped, setFlipped] = useState(false);
 
   const selectedMoves =
@@ -87,6 +90,7 @@ export default function BattleCard({
 
   return (
     <TooltipProvider>
+      {reader.panel}
       <div className="card-container relative select-none" style={{ perspective: "1000px" }}>
         <div
           className={`card relative ${flipped ? "flipped" : ""}`}
@@ -149,7 +153,7 @@ export default function BattleCard({
                   {character.abilities.map((ability, idx) => (
                     <Tooltip key={ability.id || idx}>
                       <TooltipTrigger asChild>
-                        <span className="inline-flex items-center gap-0.5 text-[9px] px-1.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-white/90 backdrop-blur-sm cursor-help">
+                        <span {...reader.ability(ability)} className="inline-flex items-center gap-0.5 text-[9px] px-1.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-white/90 backdrop-blur-sm cursor-help">
                           ✨ {ability.name}
                         </span>
                       </TooltipTrigger>
@@ -198,6 +202,8 @@ export default function BattleCard({
                   return (
                     <li
                       key={idx}
+                      {...reader.move(move, locked ? "Already used successfully this battle."
+                        : cooldownLeft > 0 ? "Cooldown remaining: " + cooldownLeft + (cooldownLeft === 1 ? " turn" : " turns") : reason ?? undefined)}
                       onClick={(e) => {
                         e.stopPropagation();
                         if (isDisabled) return;
