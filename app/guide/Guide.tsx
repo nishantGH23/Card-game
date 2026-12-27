@@ -180,7 +180,7 @@ function Lab({page,roster}:{page:number;roster:Fighter[]}) {
       <p>Look for a badge on the affected card. A fighter can carry one major condition at a time. Switching preserves it, but benched fighters take no burn or poison ticks.</p>
       {options(conditions.map(c=>c[0]))}
       <div className="practice" aria-live="polite"><small>{conditions[pick][0]}</small><b>{conditions[pick][2]}</b><p>{conditions[pick][1]}</p></div>
-      <h3>Two separate chances</h3><p>First the move must hit. Then its status chance rolls. Freezing Fog has 80% base accuracy and always freezes an eligible target on a hit. If several conditions are listed, the first successful one sticks.</p>
+      <h3>Two separate chances</h3><p>First the move must hit. Then its status chance rolls. Freezing Fog has 70% base accuracy and always freezes an eligible target on a hit. If several conditions are listed, the first successful one sticks.</p>
       <p>Flinching only stops an action that hasn’t happened yet this round. It clears at turn end. A stat drop can coexist with a major condition.</p>
     </>;
     case 5:return <>
@@ -190,7 +190,8 @@ function Lab({page,roster}:{page:number;roster:Fighter[]}) {
       {step>0&&<button onClick={()=>{setStep(0);setLine([0,1,2,3])}}>Reset</button>}</div>
       <p>At 0 HP a fighter faints. If you have a healthy reserve, you must bring one in. This replacement costs no turn. With only one fighter left, keep playing alone. Losing the whole team ends the match. If both teams fall together, it’s a draw.</p>
       <p>Switching resets stages, copied abilities, substitutes and waiting clones. Cooldowns continue on the bench. Entry hazards apply before entry abilities and can force another replacement.</p>
-      <h3>Protecting your partner</h3><p>Prayer of Protection intercepts single-target attacks for one turn at +2 priority. Spread attacks bypass it. Each contact hit on Rough Body costs the attacker one eighth of its max HP, even if the hit knocks out the defender. A substitute blocks this recoil.</p>
+      <h3>Spell Analysis</h3><p>Each direct special hit Frieren survives raises her Special Defense by one stage, up to +6. The boost helps against the next spell. Physical hits and hits absorbed by a substitute give no boost. Switching out clears the stages.</p>
+      <h3>Protecting your partner</h3><p>Guardian’s Vow lets Gyomei or Nezuko intercept single-target attacks for one turn at +2 priority. Spread attacks bypass it. Each contact hit on Rough Body costs the attacker one eighth of its max HP, even if the hit knocks out the defender. A substitute blocks this recoil.</p>
       <p>Stone Reprisal acts after ordinary attacks and deals twice the physical HP lost this turn to the last physical attacker, up to 150 HP. Damage to a substitute does not count. Arcs of Justice uses your Defense stages for offense, so Stone Skin boosts its damage.</p>
       <h3>Substitutes and revival</h3><p>Substitute spends a quarter of max HP to block direct damage and targeted effects. A breaking hit stops at the decoy, but later punches can reach the fighter. Shadow Extraction can revive a fainted fighter on either team, including reserves. They return to their own side at 30% HP. It has a 50% chance and locks after one success.</p>
     </>;

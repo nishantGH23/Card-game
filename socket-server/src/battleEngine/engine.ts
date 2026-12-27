@@ -28,7 +28,7 @@ import {
 import { abilityBattleEffects, applyAbilityResult, hasCardAbility } from "./abilities";
 import { applyEntryHazards, tickField } from "./field";
 import { strikeFor } from "./strikeAnimations";
-import { BLACK_FLASH, TurnEffects, STONE_REPRISAL, actionCost, VOLCANIC_ROCK, SERIOUS_PUNCH, TABLE_FLIP, CONSECUTIVE_PUNCHES, needsNeutralAttack, ARCTIC_EXECUTION, canUseException, damageException, executeException, isException } from "./moveEngine";
+import { JUDRADJIM, BLOOD_BURST, BLOOD_DEMON_ART, BLACK_FLASH, TurnEffects, STONE_REPRISAL, actionCost, VOLCANIC_ROCK, SERIOUS_PUNCH, TABLE_FLIP, CONSECUTIVE_PUNCHES, needsNeutralAttack, ARCTIC_EXECUTION, canUseException, damageException, executeException, isException } from "./moveEngine";
 export { needsNeutralAttack, cloneActive, targetsFaintedFighter, hpMoveFailure, substituteFailure } from "./moveEngine";
 import { matchup } from "./combatTypes";
 import { calculateDamage, rollCritical } from "./damage";
@@ -549,7 +549,7 @@ export function processTurn(
     // Resolve special rules from the saved move even when the action only supplies an ID.
     const saved = attacker.character.movePool?.find(m => m.id === selection.move.id);
     const definition = saved && (!selection.move.name || isException(saved) || saved.animation ||
-      saved.statuseffects?.length || saved.id === BLACK_FLASH || saved.id === ARCTIC_EXECUTION || saved.id === TABLE_FLIP ||
+      saved.statuseffects?.length || saved.id === BLOOD_BURST || saved.id === BLACK_FLASH || saved.id === ARCTIC_EXECUTION || saved.id === TABLE_FLIP ||
       (typeof saved.id === "number" && saved.id >= 43 && saved.id <= VOLCANIC_ROCK) || saved.id === CONSECUTIVE_PUNCHES || saved.id === SERIOUS_PUNCH) ? saved : selection.move;
     const move = saved && definition !== saved ? { ...definition, combatType: saved.combatType } : definition;
     if (attacker.lockedMoveIds?.includes(move.id)) {
@@ -587,7 +587,7 @@ export function processTurn(
     }
     const hpCost = actionCost(move, attacker.maxHP);
     if (hpCost >= attacker.currentHP) {
-      log.push({ type: "miss", actorDeckid: attacker.deckid, message: "Not enough HP for Repetitive Action!" });
+      log.push({ type: "miss", actorDeckid: attacker.deckid, message: "Not enough HP for " + move.name + "!" });
       continue;
     }
     const isDamaging = !!counter || (move.power > 0 && move.category !== "STATUS");
@@ -643,7 +643,7 @@ export function processTurn(
     const singleTarget = !!afterDamage || (move.targetTypes?.[0] ?? move.target?.toLowerCase()) === "single";
     const flipCandidates: BattleCard[] = [];
     const aimAt = (c: BattleCard) => ({ deckid: c.deckid, character: c.character, player: c.player, targetIndex: enemies.indexOf(c) });
-    let targets = counter ? [aimAt(counter.source)] : move.id === TABLE_FLIP || move.id === VOLCANIC_ROCK
+    let targets = counter ? [aimAt(counter.source)] : move.id === TABLE_FLIP || move.id === VOLCANIC_ROCK || move.id === BLOOD_DEMON_ART || move.id === JUDRADJIM
       ? enemies.slice(0, 2).flatMap((c, targetIndex) => c.currentHP > 0
         ? [{ deckid: c.deckid, character: c.character, player: c.player, targetIndex }] : [])
       : singleTarget ? selection.targets.slice(0, 1) : selection.targets;
@@ -758,7 +758,7 @@ export function processTurn(
         
           log.push({
             type: "ability",
-            message: `${defender.character.name}'s Limitless absorbed 80% of the contact damage!`,
+            message: `${defender.character.name}'s Limitless absorbed 50% of the contact damage!`,
             actorDeckid: defender.deckid,
             sound: "ability",
             delay: 1050,

@@ -62,7 +62,11 @@ export function calculateDamage(
   if (attacker.flashFireActive && move.element === "fire") damage = Math.floor(damage * 3 / 2);
   damage = (damage + 2) * (isCritical ? 2 : 1);
   damage = Math.floor(damage * roll / 100);
-  if (move.contact && hasCardAbility(defender, "limitless")) damage = Math.floor(damage / 5);
+  if (move.contact && hasCardAbility(defender, "limitless")) damage = Math.floor(damage / 2);
   const multiplier = typeMultiplier(move.combatType, attacker.character.combatType, defender.character.combatType);
-  return Math.max(1, Math.floor(damage * multiplier));
+  damage = Math.max(1, Math.floor(damage * multiplier));
+  if (move.moveType === "physical" && attacker.currentHP * 2 < attacker.maxHP && hasCardAbility(attacker, "demonic_resilience")) {
+    damage = Math.floor(damage * 6 / 5);
+  }
+  return damage;
 }

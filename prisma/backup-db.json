@@ -41,12 +41,12 @@
         {
           "id": "six_eyes",
           "name": "Six Eyes",
-          "description": "Increases critical hit chance by 30%."
+          "description": "Adds 20 percentage points to critical hit chance."
         },
         {
           "id": "limitless",
           "name": "Limitless",
-          "description": "Takes 80% less damage from contact moves."
+          "description": "Takes 50% less damage from contact moves."
         }
       ],
       "theme": {
@@ -119,12 +119,12 @@
       "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqQG2vDvHFwfDEXA8jwqcxh-rZjWTaoLEJhMyU9sEvsg&s=10",
       "description": "Upper Rank 3 Demon of the Twelve Kizuki, a master of martial arts and Compass Needle.",
       "stats": {
-        "hp": 100,
+        "hp": 105,
         "attack": 150,
         "defense": 130,
         "spAttack": 80,
         "spDefense": 90,
-        "speed": 90
+        "speed": 105
       },
       "movePool": [
         {
@@ -173,11 +173,11 @@
       "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyKafvolsTIAAaesLKzx-Lsx41HF1LfgS88NldmTzQVg&s=10",
       "description": "fights primarily with cryokinesis (his Blood Demon Art), razor-sharp war fans (tessenjutsu), and top-tier demon physiology",
       "stats": {
-        "hp": 120,
+        "hp": 110,
         "attack": 80,
         "defense": 90,
         "spAttack": 140,
-        "spDefense": 130,
+        "spDefense": 120,
         "speed": 100
       },
       "movePool": [
@@ -237,7 +237,7 @@
       "description": "The first demon and the progenitor of all others, Muzan Kibutsuji possesses unmatched strength, regenerative abilities, and terrifying blood demon arts.",
       "stats": {
         "hp": 110,
-        "attack": 90,
+        "attack": 105,
         "defense": 150,
         "spAttack": 90,
         "spDefense": 130,
@@ -506,7 +506,7 @@
         },
         {
           "id": 44,
-          "name": "Prayer of Protection"
+          "name": "Guardian's Vow"
         },
         {
           "id": 48,
@@ -537,6 +537,114 @@
       "createdAt": "2026-12-21T18:02:57.548Z",
       "updatedAt": "2026-12-21T18:02:57.548Z",
       "combatType": "Divine"
+    },
+    {
+      "id": 11,
+      "name": "Nezuko Kamado",
+      "title": "The Blood Flame",
+      "universe": "Demon Slayer",
+      "image": "/images/characters/nezuko.jpeg",
+      "description": "Nezuko fights with explosive kicks and pink flames. She can shield an ally, burn both opponents or turn a close fight around when her HP runs low.",
+      "stats": {
+        "hp": 110,
+        "attack": 140,
+        "defense": 105,
+        "spAttack": 90,
+        "spDefense": 95,
+        "speed": 120
+      },
+      "movePool": [
+        {
+          "id": 50,
+          "name": "Exploding Blood"
+        },
+        {
+          "id": 51,
+          "name": "Demon Kick"
+        },
+        {
+          "id": 52,
+          "name": "Blood Burst"
+        },
+        {
+          "id": 53,
+          "name": "Demonic Transformation"
+        },
+        {
+          "id": 54,
+          "name": "Blood Demon Art"
+        },
+        {
+          "id": 44,
+          "name": "Guardian's Vow"
+        }
+      ],
+      "abilities": [
+        {
+          "id": "demonic_resilience",
+          "name": "Demonic Resilience",
+          "description": "Below half HP, physical moves deal 20% more damage. At turn end, if still below half HP, restore 1/16 of max HP."
+        }
+      ],
+      "theme": {
+        "primaryColor": "#FF78AD",
+        "secondaryColor": "#930D36",
+        "borderColor": "#FFABC9",
+        "glowColor": "rgba(255, 49, 108, 0.75)"
+      },
+      "combatType": "Chaos"
+    },
+    {
+      "id": 12,
+      "name": "Frieren",
+      "title": "The Last Great Mage",
+      "universe": "Frieren: Beyond Journey's End",
+      "image": "/images/characters/frieran.jpg",
+      "description": "Frieren studies enemy spells as she fights. She grows harder to hurt with magic, but a fast physical attacker can catch her before she raises her defenses.",
+      "stats": {
+        "hp": 95,
+        "attack": 45,
+        "defense": 85,
+        "spAttack": 155,
+        "spDefense": 150,
+        "speed": 125
+      },
+      "movePool": [
+        {
+          "id": 55,
+          "name": "Zoltraak"
+        },
+        {
+          "id": 56,
+          "name": "Judradjim"
+        },
+        {
+          "id": 57,
+          "name": "Defensive Magic"
+        },
+        {
+          "id": 58,
+          "name": "Field of Flowers"
+        },
+        {
+          "id": 59,
+          "name": "Mana Release"
+        }
+      ],
+      "abilities": [
+        {
+          "id": "spell_analysis",
+          "name": "Spell Analysis",
+          "description": "After surviving a direct special hit, raise Special Defense by one stage. Hits absorbed by a substitute do not count."
+        }
+      ],
+      "theme": {
+        "primaryColor": "#8BFFE2",
+        "secondaryColor": "#5550A2",
+        "borderColor": "#C4FFF2",
+        "glowColor": "rgba(93, 245, 216, 0.72)"
+      },
+      "combatType": "Technique"
     }
   ],
   "moves": [
@@ -681,7 +789,7 @@
           "name": "Sukuna"
         }
       ],
-      "description": "Fire a blazing arrow at one target. Physical damage, no contact. 100 power, 80% accuracy.",
+      "description": "Fire a blazing arrow at one target. Physical damage, no contact. 120 power, 80% accuracy.",
       "createdAt": "2025-08-06T14:10:31.083Z",
       "updatedAt": "2025-08-06T14:10:31.083Z",
       "cooldown": 2,
@@ -1218,7 +1326,7 @@
           "name": "Satoru Gojo"
         }
       ],
-      "description": "Blast one target for special damage. On a hit, there's a 30% chance to lower their Defense by 1 stage. 100 power, 80% accuracy.",
+      "description": "Blast one target for special damage. On a hit, there's a 30% chance to lower their Defense by 1 stage. 120 power, 80% accuracy.",
       "createdAt": "2025-08-06T06:54:51.391Z",
       "updatedAt": "2025-08-06T06:54:51.391Z",
       "cooldown": 2,
@@ -1401,12 +1509,16 @@
         {
           "stat": "attack",
           "stage": -1
+        },
+        {
+          "stat": "spAttack",
+          "stage": -1
         }
       ],
       "affectedStats2": [],
       "selfeffects": [],
       "power": 0,
-      "accuracy": 95,
+      "accuracy": 90,
       "healamount": 0,
       "targetTypes": [
         "select"
@@ -1423,7 +1535,7 @@
           "name": "Sung Jinwoo"
         }
       ],
-      "description": "Choose one or more fighters. On a hit, lower that fighter's Attack by 1 stage until they switch out. 95% accuracy per target. 1-turn cooldown.",
+      "description": "Lower each selected fighter's Attack and Special Attack by 1 stage until they switch out. 90% accuracy per target. 1-turn cooldown.",
       "cooldown": 1,
       "statuseffects": [],
       "combatType": "Dominion"
@@ -1466,8 +1578,8 @@
           "name": "Sung Jinwoo"
         }
       ],
-      "description": "Raise your evasion by 1 stage until you switch out. At neutral stages, a move with 100 accuracy now has a 75% chance to hit you. 95% accuracy.",
-      "cooldown": 0,
+      "description": "Raise your evasion by 1 stage until you switch out. At neutral stages, a move with 100 accuracy now has a 75% chance to hit you. 95% accuracy. 1-turn cooldown.",
+      "cooldown": 1,
       "statuseffects": [],
       "combatType": "Psyche"
     },
@@ -1484,7 +1596,7 @@
       "affectedStats": [],
       "affectedStats2": [],
       "selfeffects": [],
-      "power": 80,
+      "power": 90,
       "accuracy": 100,
       "healamount": 0,
       "targetTypes": [
@@ -1502,10 +1614,10 @@
           "name": "Sung Jinwoo"
         }
       ],
-      "description": "Rush one target with a dagger strike. Deals physical damage on contact. 80 power, 100% accuracy.",
+      "description": "Strike one target for physical damage. 90 power, 100% accuracy.",
       "cooldown": 0,
       "statuseffects": [],
-      "combatType": "Technique"
+      "combatType": "Dominion"
     },
     {
       "id": 25,
@@ -1527,7 +1639,7 @@
         "double"
       ],
       "duration": 1,
-      "moveType": "special",
+      "moveType": "physical",
       "contact": false,
       "exceptionHandler": null,
       "moveSound": null,
@@ -1538,10 +1650,10 @@
           "name": "Sung Jinwoo"
         }
       ],
-      "description": "Slash two targets for special damage. Each takes less damage when you target both enemies. 70 power, 100% accuracy per target.",
+      "description": "Slash two targets for physical damage. Each takes less damage when you target both enemies. 70 power, 100% accuracy per target.",
       "cooldown": 0,
       "statuseffects": [],
-      "combatType": "Chaos"
+      "combatType": "Dominion"
     },
     {
       "id": 26,
@@ -1581,8 +1693,8 @@
           "name": "Naruto"
         }
       ],
-      "description": "Create shadow clones to raise your Evasion by 1 stage until you switch out. 95% accuracy.",
-      "cooldown": 0,
+      "description": "Create shadow clones to raise your Evasion by 1 stage until you switch out. 95% accuracy. 1-turn cooldown.",
+      "cooldown": 1,
       "statuseffects": [],
       "combatType": "Technique"
     },
@@ -1784,7 +1896,7 @@
       "affectedStats": [],
       "affectedStats2": [],
       "selfeffects": [],
-      "power": 110,
+      "power": 120,
       "accuracy": 80,
       "healamount": 0,
       "targetTypes": [
@@ -1802,8 +1914,8 @@
           "name": "Monkey D. Luffy"
         }
       ],
-      "description": "Slam one target with a giant fist. This physical contact attack hits harder than Gum-Gum Pistol but can miss more often. 110 power, 80% accuracy.",
-      "cooldown": 0,
+      "description": "Slam one target with a giant fist. This physical contact attack hits harder than Gum-Gum Pistol but can miss more often. 120 power, 80% accuracy.",
+      "cooldown": 2,
       "statuseffects": [],
       "combatType": "Resolve"
     },
@@ -1862,7 +1974,7 @@
       "affectedStats2": [],
       "selfeffects": [],
       "power": 0,
-      "accuracy": 80,
+      "accuracy": 70,
       "healamount": 0,
       "targetTypes": [
         "single"
@@ -1879,7 +1991,7 @@
           "name": "Doma"
         }
       ],
-      "description": "Freeze one target on hit. Frozen fighters cannot act unless they thaw (20% chance before each move). Cannot replace another status. 80% accuracy. 2-turn cooldown.",
+      "description": "Freeze one target on hit. Frozen fighters cannot act unless they thaw (20% chance before each move). Cannot replace another status. 70% accuracy. 2-turn cooldown.",
       "cooldown": 2,
       "statuseffects": [
         {
@@ -2212,8 +2324,8 @@
           "name": "Saitama"
         }
       ],
-      "description": "Intimidate one target without dealing damage. Lower its Attack and Special Attack by 1 stage each. 100% accuracy. 3-turn cooldown.",
-      "cooldown": 3,
+      "description": "Intimidate one target without dealing damage. Lower its Attack and Special Attack by 1 stage each. 100% accuracy. 2-turn cooldown.",
+      "cooldown": 2,
       "combatType": "Dominion"
     },
     {
@@ -2263,7 +2375,7 @@
     },
     {
       "id": 44,
-      "name": "Prayer of Protection",
+      "name": "Guardian's Vow",
       "combatType": "Divine",
       "category": "EXCEPTION",
       "categories": [
@@ -2296,6 +2408,10 @@
         {
           "characterid": 10,
           "name": "Gyomei Himejima"
+        },
+        {
+          "characterid": 11,
+          "name": "Nezuko Kamado"
         }
       ],
       "description": "Act at +2 priority. Intercept single-target attacks aimed at your ally this turn. Spread attacks still hit both fighters.",
@@ -2534,6 +2650,448 @@
       "description": "Strike one target with 1.5 times your usual critical-hit chance. On any hit, raise your Attack and Special Attack by 1 stage each.",
       "cooldown": 2,
       "combatType": "Chaos"
+    },
+    {
+      "combatType": "Chaos",
+      "category": "DAMAGE",
+      "categories": [
+        "target"
+      ],
+      "roles": [
+        "damage"
+      ],
+      "effects": [],
+      "statuseffects": [
+        {
+          "effectname": "burn",
+          "accuracy": 40
+        }
+      ],
+      "affectedStats": [],
+      "affectedStats2": [],
+      "selfeffects": [],
+      "power": 80,
+      "accuracy": 100,
+      "priority": 0,
+      "healamount": 0,
+      "targetTypes": [
+        "single"
+      ],
+      "target": "SINGLE",
+      "duration": 1,
+      "moveType": "special",
+      "element": "fire",
+      "contact": false,
+      "exceptionHandler": null,
+      "moveSound": null,
+      "animation": null,
+      "cooldown": 0,
+      "id": 50,
+      "name": "Exploding Blood",
+      "description": "Blast one target with fire. A hit has a 40% chance to burn.",
+      "relatedCharacters": [
+        {
+          "characterid": 11,
+          "name": "Nezuko Kamado"
+        }
+      ]
+    },
+    {
+      "combatType": "Chaos",
+      "category": "DAMAGE",
+      "categories": [
+        "target"
+      ],
+      "roles": [
+        "damage"
+      ],
+      "effects": [],
+      "statuseffects": [],
+      "affectedStats": [],
+      "affectedStats2": [],
+      "selfeffects": [],
+      "power": 100,
+      "accuracy": 90,
+      "priority": 0,
+      "healamount": 0,
+      "targetTypes": [
+        "single"
+      ],
+      "target": "SINGLE",
+      "duration": 1,
+      "moveType": "physical",
+      "element": "physical_force",
+      "contact": true,
+      "exceptionHandler": null,
+      "moveSound": null,
+      "animation": "demon_kick",
+      "cooldown": 0,
+      "id": 51,
+      "name": "Demon Kick",
+      "description": "Kick one target for 100 physical power. Makes contact and has 90% accuracy.",
+      "relatedCharacters": [
+        {
+          "characterid": 11,
+          "name": "Nezuko Kamado"
+        }
+      ]
+    },
+    {
+      "combatType": "Chaos",
+      "category": "DAMAGE",
+      "categories": [
+        "target"
+      ],
+      "roles": [
+        "damage"
+      ],
+      "effects": [],
+      "statuseffects": [],
+      "affectedStats": [],
+      "affectedStats2": [],
+      "selfeffects": [],
+      "power": 130,
+      "accuracy": 100,
+      "priority": 0,
+      "healamount": 0,
+      "targetTypes": [
+        "single"
+      ],
+      "target": "SINGLE",
+      "duration": 1,
+      "moveType": "physical",
+      "element": "fire",
+      "contact": false,
+      "exceptionHandler": null,
+      "moveSound": null,
+      "animation": null,
+      "cooldown": 2,
+      "id": 52,
+      "name": "Blood Burst",
+      "description": "Hit one target with a ranged physical blast. On hit, sacrifice 15% of max HP. You must have enough HP to survive.",
+      "relatedCharacters": [
+        {
+          "characterid": 11,
+          "name": "Nezuko Kamado"
+        }
+      ]
+    },
+    {
+      "combatType": "Instinct",
+      "category": "STATUS",
+      "categories": [
+        "protection"
+      ],
+      "roles": [
+        "selfsupport"
+      ],
+      "effects": [],
+      "statuseffects": [],
+      "affectedStats": [],
+      "affectedStats2": [
+        {
+          "stat": "attack",
+          "stage": 2
+        },
+        {
+          "stat": "speed",
+          "stage": 1
+        }
+      ],
+      "selfeffects": [],
+      "power": 0,
+      "accuracy": 0,
+      "priority": 0,
+      "healamount": 0,
+      "targetTypes": [
+        "self"
+      ],
+      "target": "SELF",
+      "duration": 1,
+      "moveType": "physical",
+      "element": "physical_force",
+      "contact": false,
+      "exceptionHandler": null,
+      "moveSound": null,
+      "animation": null,
+      "cooldown": 3,
+      "id": 53,
+      "name": "Demonic Transformation",
+      "description": "Raise your Attack by two stages and Speed by one. Switching out resets these boosts.",
+      "relatedCharacters": [
+        {
+          "characterid": 11,
+          "name": "Nezuko Kamado"
+        }
+      ]
+    },
+    {
+      "combatType": "Chaos",
+      "category": "STATUS",
+      "categories": [
+        "target"
+      ],
+      "roles": [
+        "support"
+      ],
+      "effects": [],
+      "statuseffects": [
+        {
+          "effectname": "burn",
+          "accuracy": 50
+        }
+      ],
+      "affectedStats": [],
+      "affectedStats2": [],
+      "selfeffects": [],
+      "power": 0,
+      "accuracy": 100,
+      "priority": 0,
+      "healamount": 0,
+      "targetTypes": [
+        "double"
+      ],
+      "target": "DOUBLE",
+      "duration": 1,
+      "moveType": "special",
+      "element": "fire",
+      "contact": false,
+      "exceptionHandler": null,
+      "moveSound": null,
+      "animation": null,
+      "cooldown": 2,
+      "id": 54,
+      "name": "Blood Demon Art",
+      "description": "Each active opponent hit has an independent 50% chance to burn. Deals no direct damage.",
+      "relatedCharacters": [
+        {
+          "characterid": 11,
+          "name": "Nezuko Kamado"
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "name": "Zoltraak",
+      "combatType": "Technique",
+      "category": "DAMAGE",
+      "categories": [
+        "target"
+      ],
+      "roles": [
+        "damage"
+      ],
+      "effects": [],
+      "statuseffects": [],
+      "affectedStats": [],
+      "affectedStats2": [],
+      "selfeffects": [],
+      "power": 90,
+      "accuracy": 100,
+      "priority": 0,
+      "healamount": 0,
+      "targetTypes": [
+        "single"
+      ],
+      "target": "SINGLE",
+      "duration": 1,
+      "moveType": "special",
+      "contact": false,
+      "exceptionHandler": null,
+      "moveSound": null,
+      "animation": null,
+      "cooldown": 0,
+      "description": "Fire a precise magic bolt at one fighter for special damage. 90 power, 100% accuracy.",
+      "relatedCharacters": [
+        {
+          "characterid": 12,
+          "name": "Frieren"
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "name": "Judradjim",
+      "combatType": "Divine",
+      "category": "DAMAGE",
+      "categories": [
+        "target"
+      ],
+      "roles": [
+        "damage"
+      ],
+      "effects": [],
+      "statuseffects": [
+        {
+          "effectname": "paralysis",
+          "accuracy": 30
+        }
+      ],
+      "affectedStats": [],
+      "affectedStats2": [],
+      "selfeffects": [],
+      "power": 80,
+      "accuracy": 90,
+      "priority": 0,
+      "healamount": 0,
+      "targetTypes": [
+        "double"
+      ],
+      "target": "DOUBLE",
+      "duration": 1,
+      "moveType": "special",
+      "contact": false,
+      "exceptionHandler": null,
+      "moveSound": null,
+      "animation": null,
+      "cooldown": 2,
+      "description": "Call lightning down on both opponents. Each hit has a 30% chance to paralyze. 80 power, 90% accuracy per target. 2-turn cooldown.",
+      "relatedCharacters": [
+        {
+          "characterid": 12,
+          "name": "Frieren"
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "name": "Defensive Magic",
+      "combatType": "Technique",
+      "category": "STATUS",
+      "categories": [
+        "protection"
+      ],
+      "roles": [
+        "selfsupport"
+      ],
+      "effects": [],
+      "statuseffects": [],
+      "affectedStats": [],
+      "affectedStats2": [
+        {
+          "stat": "defense",
+          "stage": 1
+        },
+        {
+          "stat": "spDefense",
+          "stage": 1
+        }
+      ],
+      "selfeffects": [],
+      "power": 0,
+      "accuracy": 0,
+      "priority": 1,
+      "healamount": 0,
+      "targetTypes": [
+        "self"
+      ],
+      "target": "SELF",
+      "duration": 1,
+      "moveType": "special",
+      "contact": false,
+      "exceptionHandler": null,
+      "moveSound": null,
+      "animation": null,
+      "cooldown": 2,
+      "description": "Act at +1 priority to raise Defense and Special Defense by one stage each until switching out. 2-turn cooldown.",
+      "relatedCharacters": [
+        {
+          "characterid": 12,
+          "name": "Frieren"
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "name": "Field of Flowers",
+      "combatType": "Psyche",
+      "category": "STATUS",
+      "categories": [
+        "target"
+      ],
+      "roles": [
+        "support"
+      ],
+      "effects": [],
+      "statuseffects": [
+        {
+          "effectname": "sleep",
+          "accuracy": 100
+        }
+      ],
+      "affectedStats": [],
+      "affectedStats2": [],
+      "selfeffects": [],
+      "power": 0,
+      "accuracy": 70,
+      "priority": 0,
+      "healamount": 0,
+      "targetTypes": [
+        "single"
+      ],
+      "target": "SINGLE",
+      "duration": 1,
+      "moveType": "special",
+      "contact": false,
+      "exceptionHandler": null,
+      "moveSound": null,
+      "animation": null,
+      "cooldown": 3,
+      "description": "Put one fighter to sleep if it has no major status condition. Deals no damage. 70% accuracy. 3-turn cooldown.",
+      "relatedCharacters": [
+        {
+          "characterid": 12,
+          "name": "Frieren"
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "name": "Mana Release",
+      "combatType": "Technique",
+      "category": "STATUS",
+      "categories": [
+        "protection"
+      ],
+      "roles": [
+        "selfsupport"
+      ],
+      "effects": [],
+      "statuseffects": [],
+      "affectedStats": [],
+      "affectedStats2": [
+        {
+          "stat": "spAttack",
+          "stage": 1
+        },
+        {
+          "stat": "speed",
+          "stage": 1
+        }
+      ],
+      "selfeffects": [],
+      "power": 0,
+      "accuracy": 0,
+      "priority": 0,
+      "healamount": 0,
+      "targetTypes": [
+        "self"
+      ],
+      "target": "SELF",
+      "duration": 1,
+      "moveType": "special",
+      "contact": false,
+      "exceptionHandler": null,
+      "moveSound": null,
+      "animation": null,
+      "cooldown": 2,
+      "description": "Raise Special Attack and Speed by one stage each until switching out. 2-turn cooldown.",
+      "relatedCharacters": [
+        {
+          "characterid": 12,
+          "name": "Frieren"
+        }
+      ]
     }
   ]
 }

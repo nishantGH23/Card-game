@@ -13,12 +13,15 @@ export const SERIOUS_PUNCH = 39;
 export const CONSECUTIVE_PUNCHES = 40;
 export const TABLE_FLIP = 41;
 
-export const PRAYER_OF_PROTECTION = 44;
+const GUARDIANS_VOW = 44;
 export const STONE_REPRISAL = 45;
 export const REPETITIVE_ACTION = 46;
 export const ARCS_OF_JUSTICE = 47;
 export const VOLCANIC_ROCK = 48;
 export const BLACK_FLASH = 49;
+export const BLOOD_BURST = 52;
+export const BLOOD_DEMON_ART = 54;
+export const JUDRADJIM = 56;
 
 // Deliberately scoped to one turn. Only direct HP loss counts toward a counter.
 export class TurnEffects {
@@ -51,11 +54,12 @@ export function cloneActive(move: Move, active?: boolean) {
 }
 
 export function actionCost(move: Move, maxHP: number) {
-  return move.id === REPETITIVE_ACTION ? Math.max(1, Math.floor(maxHP * 15 / 100)) : 0;
+  return move.id === REPETITIVE_ACTION || move.id === BLOOD_BURST ? Math.max(1, Math.floor(maxHP * 15 / 100)) : 0;
 }
 
 export function hpMoveFailure(move: Move, hp: number, maxHP: number, substituteHP = 0) {
-  if (move.id === REPETITIVE_ACTION && hp <= actionCost(move, maxHP)) return "Not enough HP for Repetitive Action!";
+  const cost = actionCost(move, maxHP);
+  if (cost && hp <= cost) return "Not enough HP for " + move.name + "!";
   return substituteFailure(move, hp, maxHP, substituteHP);
 }
 
@@ -145,12 +149,14 @@ const frozenHeaven: Handler = (actor, _teams, _targets, move, field, round) => {
   return { type: "effect", sound: "status", weatherUpdate: field.weather, message: actor.character.name + " summoned a Blizzard!" };
 };
 
+const protectAlly: Handler = (actor, _teams, _targets, _move, _field, _round, turn) => {
+  turn.guards.add(actor);
+  return { type: "effect", actorDeckid: actor.deckid, sound: "status",
+    message: actor.character.name + " is protecting their ally this turn!" };
+};
+
 const handlers = new Map<number, Handler>([
-  [PRAYER_OF_PROTECTION, (actor, _teams, _targets, _move, _field, _round, turn) => {
-    turn.guards.add(actor);
-    return { type: "effect", actorDeckid: actor.deckid, sound: "status",
-      message: actor.character.name + " is protecting their ally this turn!" };
-  }],
+  [GUARDIANS_VOW, protectAlly],
   [SHADOW_EXTRACTION, shadowExtraction], [SUBSTITUTE, substitute],
   [FROZEN_LOTUSES, frozenLotuses], [CRYSTAL_CLONE, crystalClone], [FROZEN_HEAVEN, frozenHeaven],
 ]);

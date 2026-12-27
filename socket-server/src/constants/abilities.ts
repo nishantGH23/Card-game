@@ -149,6 +149,18 @@ export const ABILITIES = {
     description: "On entry, summon or refresh Blizzard for 3 turns. Active foes lose 1/16 of max HP at each turn end. Your ice moves deal 20% more damage.",
     hooks: ["ON_SWITCH_IN"],
   },
+  spell_analysis: {
+    id: "spell_analysis",
+    name: "Spell Analysis",
+    description: "After surviving a direct special hit, raise Special Defense by one stage. Hits absorbed by a substitute do not count.",
+    hooks: ["ON_DAMAGE_TAKEN"],
+  },
+  demonic_resilience: {
+    id: "demonic_resilience",
+    name: "Demonic Resilience",
+    description: "Below half HP, physical moves deal 20% more damage. At turn end, if still below half HP, restore 1/16 of max HP.",
+    hooks: ["ON_TURN_END"],
+  },
   regeneration: {
     id: "regeneration",
     name: "Regeneration",
@@ -168,13 +180,13 @@ export const ABILITIES = {
   limitless: {
     id: "limitless",
     name: "Limitless",
-    description: "Takes 80% less damage from incoming contact moves.",
+    description: "Takes 50% less damage from incoming contact moves.",
     hooks: ["ON_DAMAGE_TAKEN"],
   },
   six_eyes: {
     id: "six_eyes",
     name: "Six Eyes",
-    description: "Increases critical hit chance by 20%.",
+    description: "Adds 20 percentage points to critical hit chance.",
     hooks: ["ON_TURN_START"],
   },
   ackerman_instincts: {

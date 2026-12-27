@@ -202,9 +202,12 @@ export default function BattlePage() {
         const mapDeck = (team: any) =>
           team.characters.map((char: any) => {
             const fullChar = characterData.find((c: any) => c.name === char.name);
-            const selectedMoves = char.moves.map((saved: Move) =>
-              fullChar?.movePool.find((move: Move) => typeof saved.id === "number" ? move.id === saved.id : move.name === saved.name)
-            ).filter(Boolean).slice(0, 4);
+            const selectedMoves = char.moves.map((saved: Move) => {
+              // Old teams may still carry the retired guard. ID 55 can be reused.
+              const legacyGuard = saved.name === "Protective Instinct" || saved.name === "Prayer of Protection";
+              const id = legacyGuard ? 44 : saved.id;
+              return fullChar?.movePool.find((move: Move) => typeof id === "number" ? move.id === id : move.name === saved.name);
+            }).filter(Boolean).slice(0, 4);
             return {
               deckid: uuidv4(),
               player: team.player,

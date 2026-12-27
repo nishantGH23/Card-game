@@ -114,7 +114,7 @@ export function abilityBattleEffects(ctx: AbilityHookContext): AbilityEffectResu
         break;
 
       case "ON_DAMAGE_TAKEN":
-        handleOnDamageTaken(ctx.card, abilityId, result);
+        handleOnDamageTaken(ctx.card, abilityId, result, ctx.move);
         break;
 
       case "ON_TURN_END":
@@ -408,9 +408,22 @@ function handleOnContact(
 function handleOnDamageTaken(
   defender: BattleCard,
   abilityId: string,
-  result: AbilityEffectResult
+  result: AbilityEffectResult,
+  move?: Move
 ) {
   switch (abilityId) {
+    case "spell_analysis": {
+      if (move?.moveType !== "special" || defender.statStages.spDefense >= 6) break;
+      result.triggered = true;
+      result.statStageChanges.push({
+        frame: result.logEntries.length, deckid: defender.deckid, stat: "spDefense", stages: 1,
+      });
+      result.logEntries.push({
+        type: "ability", actorDeckid: defender.deckid, sound: "stat_up",
+        message: defender.character.name + "'s Spell Analysis raised Special Defense!",
+      });
+      break;
+    }
     case "sun_breathing": {
       if (defender.currentHP > 0 && defender.currentHP <= defender.maxHP * 0.5) {
         result.triggered = true;
@@ -528,6 +541,17 @@ function handleOnTurnEnd(
       break;
     }
 
+    case "demonic_resilience": {
+      if (card.currentHP * 2 >= card.maxHP) break;
+      const heal = Math.max(1, Math.floor(card.maxHP / 16));
+      result.triggered = true;
+      result.hpChanges.push({ deckid: card.deckid, delta: heal });
+      result.logEntries.push({
+        type: "ability", actorDeckid: card.deckid,
+        message: card.character.name + "'s Demonic Resilience restored " + heal + " HP!",
+      });
+      break;
+    }
     case "regeneration": {
       if (card.currentHP < card.maxHP) {
         const heal = Math.min(card.maxHP - card.currentHP, Math.max(1, Math.floor(card.maxHP / 20)));

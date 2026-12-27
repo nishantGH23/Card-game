@@ -1,5 +1,6 @@
 import type { BattleLogEntry } from "../../app/types";
 
+import { demonKick } from "./demonKick";
 import { drawBlue, drawRed, POLAR_FLIGHT, POLAR_BURST } from "./polarStrikes";
 import { drawBlackFlash, FLASH_FLIGHT, FLASH_BURST } from "./blackFlash";
 import { drawSeriousPunch, SERIOUS_FLIGHT, SERIOUS_BURST } from "./seriousPunch";
@@ -13,6 +14,7 @@ import { drawNova, NOVA_FLIGHT, NOVA_BURST } from "./violetNova";
 import { drawAnnihilation, ANNIHILATION_FLIGHT, ANNIHILATION_BURST } from "./compassArt";
 
 const strikes = {
+  demon_kick: demonKick,
   annihilation_type: { draw: drawAnnihilation, flight: ANNIHILATION_FLIGHT, burst: ANNIHILATION_BURST, recoil: 17 },
   lapse_blue: { draw: drawBlue, flight: POLAR_FLIGHT, burst: POLAR_BURST, recoil: -13 },
   reversal_red: { draw: drawRed, flight: POLAR_FLIGHT, burst: POLAR_BURST, recoil: 18 },

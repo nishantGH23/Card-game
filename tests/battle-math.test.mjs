@@ -16,6 +16,21 @@ function fighter(player, hp = 200) {
 
 const move = { name: "Test", category: "DAMAGE", power: 70, accuracy: 100, moveType: "physical" };
 
+test("Limitless halves contact damage only and reports the reduction", t => {
+  t.mock.method(Math, "random", () => 0.5);
+  const attacker = fighter("Player 1");
+  const defender = fighter("Player 2");
+  const contact = { ...move, contact: true };
+  const hit = attack => calculateDamage(attacker, defender, attack, false, false, 100);
+  const baseline = hit(contact);
+  defender.character.abilities = getLocalCharacters().find(c => c.id === 1).abilities;
+  assert.equal(hit(contact), Math.floor(baseline / 2));
+  assert.equal(hit({ ...move, contact: false }), baseline);
+  const state = { player1Deck: [attacker], player2Deck: [defender], round: 1 };
+  const { log } = processTurn(state, [actionBy(attacker, contact, defender)]);
+  assert.ok(log.some(e => e.message.includes("Limitless absorbed 50%")));
+});
+
 test("roster shows saved values while battle setup scales each fighter once", () => {
   const roster = getRosterCharacters();
   const fighters = getLocalCharacters();
@@ -511,6 +526,28 @@ test("Sung Jinwoo's saved Stealth raises only his evasion and makes an incoming 
   assert.equal(team[1].statStages.evasiveness, 1);
 });
 
+test("Stealth and Shadow Clone Jutsu skip exactly one turn on success and none on a miss", t => {
+  let roll;
+  t.mock.method(Math, "random", () => roll);
+  for (const id of [23, 26]) {
+    const character = getLocalCharacters().find(c => c.movePool.some(m => m.id === id));
+    const skill = character.movePool.find(m => m.id === id);
+    const actor = ensureBattleCard({ character, player: "Player 1", deckid: "caster", maxHP: character.stats.hp });
+    const start = { round: 1, player1Deck: [actor], player2Deck: [fighter("Player 2")] };
+    const cast = state => processTurn(state, [actionBy(actor, skill, actor)]).newState;
+    roll = 0.99;
+    const missed = cast(start);
+    assert.equal(missed.player1Deck[0].moveCooldowns[skill.name], undefined);
+    roll = 0.1;
+    const hit = cast(missed);
+    assert.equal(hit.player1Deck[0].moveCooldowns[skill.name], 1);
+    assert.equal(hit.player1Deck[0].statStages.evasiveness, 1);
+    const blocked = cast(hit);
+    assert.equal(blocked.player1Deck[0].statStages.evasiveness, 1);
+    assert.equal(cast(blocked).player1Deck[0].statStages.evasiveness, 2);
+  }
+});
+
 function applyCondition(attack, target = fighter("Player 2"), actor = fighter("Player 1")) {
   return processTurn({ round: 1, player1Deck: [actor], player2Deck: [target] }, [{
     deckid: actor.deckid, player: actor.player, move: attack,
@@ -518,8 +555,8 @@ function applyCondition(attack, target = fighter("Player 2"), actor = fighter("P
   }]);
 }
 
-test("Doma's Freezing Fog has one 80% hit check, respects substitutes and thaws before acting", t => {
-  let roll = 0.79999;
+test("Doma's Freezing Fog has one 70% hit check, respects substitutes and thaws before acting", t => {
+  let roll = 0.69999;
   t.mock.method(Math, "random", () => roll);
   const fog = getLocalCharacters().find(c => c.name === "Doma").movePool.find(m => m.id === 34);
   assert.deepEqual(fog.targetTypes, ["single"]);
@@ -540,7 +577,7 @@ test("Doma's Freezing Fog has one 80% hit check, respects substitutes and thaws 
   assert.equal(hit.newState.player1Deck[0].moveCooldowns[fog.name], 2);
   assert.ok(hit.log.some(e => e.statusUpdate?.status === "freeze"));
   assert.equal(applyCondition(fog, { ...fighter("Player 2"), substituteHP: 20 }).newState.player2Deck[0].status, null);
-  roll = 0.8;
+  roll = 0.7;
   const miss = applyCondition(fog);
   assert.equal(miss.newState.player2Deck[0].status, null);
   assert.equal(miss.newState.player1Deck[0].moveCooldowns[fog.name], undefined);
@@ -963,7 +1000,7 @@ function stoneBattle(t, roll = .5) {
   return { guardian, ally, a, b, use, run };
 }
 
-test("Prayer intercepts before ordinary attacks, expires and leaves spread moves alone", t => {
+test("Guardian's Vow intercepts before ordinary attacks, expires and leaves spread moves alone", t => {
   const { ally, a, b, use, run } = stoneBattle(t);
   const attack = actionBy(a, { ...move, targetTypes: ["single"], contact: true }, ally, 1);
   const { newState, log } = run(attack, use(44));
@@ -1043,7 +1080,7 @@ test("Compass Needle animates once over the caster without a field or damage ani
 });
 
 for (const [fighterId, moveId, animation] of [
-  [7, 32, "giant_punch"], [1, 17, "violet_nova"], [2, 4, "fire_arrow"], [6, 27, "spiral_sphere"],
+  [11, 51, "demon_kick"], [7, 32, "giant_punch"], [1, 17, "violet_nova"], [2, 4, "fire_arrow"], [6, 27, "spiral_sphere"],
   [4, 36, "ice_fan"], [9, 39, "serious_punch"], [2, 49, "black_flash"], [1, 49, "black_flash"],
   [3, 20, "annihilation_type"], [1, 10, "lapse_blue"], [1, 19, "reversal_red"],
 ]) {
@@ -1141,4 +1178,113 @@ test("Hailstorm on replacement follows hazard damage and requires surviving entr
   assert.ok(result.log.findIndex(e => e.weatherUpdate) > result.log.findIndex(e => e.hpUpdates));
   reserve.currentStats.hp = reserve.currentHP = 20;
   assert.equal(replaceFainted(start, [], ["c"]).newState.field.weather, undefined);
+});
+
+function nezukoBattle(hp = 200) {
+  const actor = fighter("Player 1", hp);
+  const character = getLocalCharacters().find(c => c.id === 11);
+  actor.character = { ...actor.character, abilities: character.abilities, movePool: character.movePool };
+  const ally = { ...fighter("Player 1"), deckid: "ally" };
+  const a = fighter("Player 2"), b = { ...fighter("Player 2"), deckid: "b" };
+  const state = { round: 1, player1Deck: [actor, ally], player2Deck: [a, b] };
+  const use = (id, target = a) => actionBy(actor, character.movePool.find(m => m.id === id), target);
+  const run = (...actions) => processTurn(structuredClone(state), actions).newState;
+  return { actor, ally, a, b, use, run };
+}
+
+test("Demonic Resilience checks current HP strictly below half and only boosts physical damage", () => {
+  const { actor, a, run } = nezukoBattle(100);
+  const hit = moveType => calculateDamage(actor, a, { ...move, moveType }, false, false, 100);
+  const physical = hit("physical"), special = hit("special");
+  assert.equal(run().player1Deck[0].currentHP, 100);
+  actor.currentHP = actor.currentStats.hp = 99;
+  assert.equal(hit("physical"), Math.floor(physical * 1.2));
+  assert.equal(hit("special"), special);
+  assert.equal(run().player1Deck[0].currentHP, 111);
+});
+
+test("Nezuko burns on 40% of Exploding Blood hits and rolls Blood Demon Art separately per opponent", t => {
+  let roll = .399;
+  t.mock.method(Math, "random", () => roll);
+  const {use,run,actor} = nezukoBattle();
+  assert.equal(run(use(50)).player2Deck[0].status, "burn");
+  roll = .4;
+  assert.equal(run(use(50)).player2Deck[0].status, null);
+  const rolls = [.2,.499,.2,.5];
+  t.mock.method(Math,"random",()=>rolls.shift() ?? .5);
+  const result = run(use(54,actor));
+  assert.deepEqual(result.player2Deck.map(c=>c.status), ["burn",null]);
+  assert.equal(result.player1Deck[0].status,null);
+});
+
+test("Demon Kick checks accuracy and Blood Burst spends 15% only on a hit", t => {
+  let roll = .899;
+  t.mock.method(Math,"random",()=>roll);
+  const {use,run,a} = nezukoBattle();
+  assert.ok(run(use(51)).player2Deck[0].currentHP < 200);
+  roll = .9;
+  assert.equal(run(use(51)).player2Deck[0].currentHP, 200);
+  assert.equal(run(use(52)).player1Deck[0].currentHP, 170);
+  a.statStages.evasiveness = 1;
+  const miss = run(use(52));
+  assert.equal(miss.player1Deck[0].currentHP,200);
+  assert.ok(!miss.player1Deck[0].moveCooldowns["Blood Burst"]);
+  const low = nezukoBattle(30);
+  assert.equal(low.run(low.use(52)).player2Deck[0].currentHP,200);
+});
+
+test("Demonic Transformation boosts both stats and Guardian's Vow redirects for one turn", t => {
+  t.mock.method(Math,"random",()=>.5);
+  const {use,run,actor,a,ally} = nezukoBattle();
+  const stages = run(use(53,actor)).player1Deck[0].statStages;
+  assert.deepEqual([stages.attack,stages.speed],[2,1]);
+  const attack = actionBy(a,{...move,targetTypes:["single"]},ally,1);
+  const guarded = run(attack,use(44,actor));
+  assert.equal(guarded.player1Deck[1].currentHP,200);
+  assert.ok(guarded.player1Deck[0].currentHP<200);
+  assert.ok(processTurn(guarded,[attack]).newState.player1Deck[1].currentHP<200);
+  assert.ok(run(use(44,actor),actionBy(a,{...move,targetTypes:["double"]},ally,1)).player1Deck[1].currentHP<200);
+});
+
+function frierenBattle() {
+  const character = getLocalCharacters().find(c => c.id === 12);
+  const mage = ensureBattleCard({ character, player: "Player 1", deckid: "mage", maxHP: character.stats.hp });
+  const enemy = fighter("Player 2");
+  const state = { round: 1, player1Deck: [mage], player2Deck: [enemy,
+    { ...enemy, deckid: "second" }, { ...enemy, deckid: "reserve" }] };
+  const cast = (id, target = enemy) => processTurn(state, [
+    actionBy(mage, character.movePool.find(m => m.id === id), target),
+  ]).newState;
+  return { state, mage, enemy, cast };
+}
+
+test("Spell Analysis triggers only on surviving a direct special hit and respects the stage cap", t => {
+  t.mock.method(Math, "random", () => 0.5);
+  const { state, mage, enemy } = frierenBattle();
+  const hit = (moveType, power = 70) => processTurn(state, [actionBy(enemy, { ...move, power, moveType }, mage)]);
+  assert.equal(hit("special").newState.player1Deck[0].statStages.spDefense, 1);
+  assert.equal(hit("physical").newState.player1Deck[0].statStages.spDefense, 0);
+  const triggered = result => result.log.some(e => e.message.includes("Spell Analysis"));
+  assert.ok(!triggered(hit("special", 2000)));
+  mage.substituteHP = 1;
+  assert.ok(!triggered(hit("special")));
+  mage.substituteHP = 0;
+  mage.statStages.spDefense = 6;
+  assert.ok(!triggered(hit("special")));
+});
+
+test("Frieren's spells target the correct slots and apply damage, status and boosts", t => {
+  t.mock.method(Math, "random", () => 0.2);
+  const { mage, cast } = frierenBattle();
+  const bolt = cast(55).player2Deck;
+  assert.ok(bolt[0].currentHP < 200 && bolt[1].currentHP === 200);
+  const storm = cast(56).player2Deck;
+  assert.deepEqual(storm.map(c => c.status), ["paralysis", "paralysis", null]);
+  assert.ok(storm.slice(0, 2).every(c => c.currentHP < 200));
+  assert.equal(storm[2].currentHP, 200);
+  const ward = cast(57, mage).player1Deck[0].statStages;
+  assert.deepEqual([ward.defense, ward.spDefense], [1, 1]);
+  assert.equal(cast(58).player2Deck[0].status, "sleep");
+  const mana = cast(59, mage).player1Deck[0].statStages;
+  assert.deepEqual([mana.spAttack, mana.speed], [1, 1]);
 });
