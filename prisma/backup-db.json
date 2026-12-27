@@ -1914,7 +1914,7 @@
           "name": "Monkey D. Luffy"
         }
       ],
-      "description": "Slam one target with a giant fist. This physical contact attack hits harder than Gum-Gum Pistol but can miss more often. 120 power, 80% accuracy.",
+      "description": "Slam one target with a giant fist. This physical contact attack hits harder than Gum-Gum Pistol but can miss more often. 110 power, 80% accuracy.",
       "cooldown": 2,
       "statuseffects": [],
       "combatType": "Resolve"
