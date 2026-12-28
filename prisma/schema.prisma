@@ -35,8 +35,8 @@ model Move {
   categories         String[]  // e.g., ["target", "domain", "protection", "exception"]
   roles              String[]  // e.g., ["damage", "support", "selfsupport", "supportpartymember", "selfheal", "healpartymember"]
   effects            String[]  // e.g., ["buff", "debuff"]
-  affectedStats      Json       // e.g., [{ "stat": "attack", "stage": -1 }]
-  affectedStats2     Json       // Party member stat changes (requires role "supportpartymember")
+  affectedStats      Json       // { stat, stage, accuracy? } per target. Accuracy defaults to 100%.
+  affectedStats2     Json       // Same rows for selfsupport or supportpartymember.
   selfeffects        Json      @default("[]") // Self stat changes (requires role "selfsupport")
   statuseffects      Json      @default("[]") // Array of { effectname, accuracy }
   durationeffects    Json      @default("[]") // Per-turn duration effects (requires role "durationeffect")

@@ -26,6 +26,14 @@ export async function POST(req: Request) {
     const category = String(body.category || "DAMAGE").toUpperCase();
     const moveEffects = Array.isArray(body.moveEffects) ? body.moveEffects : [];
 
+    for (const field of ["affectedStats", "affectedStats2", "selfeffects"]) {
+      const rows = body[field] ?? [];
+      if (!Array.isArray(rows) || rows.some(row => !row || typeof row.stat !== "string" ||
+        (row.accuracy !== undefined && (!Number.isFinite(row.accuracy) || row.accuracy < 0 || row.accuracy > 100)))) {
+        return NextResponse.json({ error: field + " needs stat rows with optional accuracy between 0 and 100." }, { status: 400 });
+      }
+    }
+
     const statuseffects = parseStatusEffects(body.statuseffects);
     if (!statuseffects) {
       return NextResponse.json({ error: "Each status needs a valid effectname and a numeric accuracy from 0 to 100." }, { status: 400 });

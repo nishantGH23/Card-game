@@ -1306,7 +1306,13 @@
         "damage"
       ],
       "effects": [],
-      "affectedStats": [],
+      "affectedStats": [
+        {
+          "stat": "defense",
+          "stage": -1,
+          "accuracy": 30
+        }
+      ],
       "affectedStats2": [],
       "power": 120,
       "accuracy": 80,
@@ -2557,21 +2563,15 @@
       "roles": [
         "damage"
       ],
-      "effects": [
+      "effects": [],
+      "statuseffects": [],
+      "affectedStats": [
         {
-          "type": "STAT_CHANGE",
-          "chance": 20,
-          "target": "TARGET",
-          "statChanges": [
-            {
-              "stat": "defense",
-              "stages": -1
-            }
-          ]
+          "stat": "defense",
+          "stage": -1,
+          "accuracy": 20
         }
       ],
-      "statuseffects": [],
-      "affectedStats": [],
       "affectedStats2": [],
       "selfeffects": [],
       "power": 75,
@@ -2725,7 +2725,7 @@
       "exceptionHandler": null,
       "moveSound": null,
       "animation": "demon_kick",
-      "cooldown": 0,
+      "cooldown": 1,
       "id": 51,
       "name": "Demon Kick",
       "description": "Kick one target for 100 physical power. Makes contact and has 90% accuracy.",
@@ -2751,7 +2751,7 @@
       "affectedStats2": [],
       "selfeffects": [],
       "power": 130,
-      "accuracy": 100,
+      "accuracy": 90,
       "priority": 0,
       "healamount": 0,
       "targetTypes": [
@@ -2765,7 +2765,7 @@
       "exceptionHandler": null,
       "moveSound": null,
       "animation": null,
-      "cooldown": 2,
+      "cooldown": 3,
       "id": 52,
       "name": "Blood Burst",
       "description": "Hit one target with a ranged physical blast. On hit, sacrifice 15% of max HP. You must have enough HP to survive.",

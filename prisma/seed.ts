@@ -21,17 +21,7 @@ async function main() {
       category: "STATUS",
       priority: 1,
       target: "SELF",
-      moveEffects: [
-        {
-          type: "STAT_CHANGE",
-          chance: 100,
-          target: "SELF",
-          statChanges: [
-            { stat: "speed", stages: 1 },
-            { stat: "defense", stages: 1 },
-          ],
-        },
-      ],
+      moveEffects: [],
       power: 0,
       accuracy: 100,
       healamount: 0,
@@ -47,7 +37,7 @@ async function main() {
       categories: ["target"],
       roles: ["support"],
       effects: ["debuff"],
-      affectedStats: [{ stat: "hp", amount: -15 }],
+      affectedStats: [{ stat: "attack", stage: -1 }],
       affectedStats2: [],
       element: "dark",
       category: "STATUS",
@@ -58,12 +48,6 @@ async function main() {
           type: "POISON",
           chance: 100,
           target: "TARGET",
-        },
-        {
-          type: "STAT_CHANGE",
-          chance: 100,
-          target: "TARGET",
-          statChanges: [{ stat: "attack", stages: -1 }],
         },
       ],
       power: 0,
@@ -87,17 +71,7 @@ async function main() {
       category: "DAMAGE_STATUS",
       priority: 1,
       target: "SINGLE",
-      moveEffects: [
-        {
-          type: "STAT_CHANGE",
-          chance: 100,
-          target: "SELF",
-          statChanges: [
-            { stat: "speed", stages: 1 },
-            { stat: "attack", stages: 1 },
-          ],
-        },
-      ],
+      moveEffects: [],
       power: 60,
       accuracy: 100,
       healamount: 0,
@@ -113,20 +87,13 @@ async function main() {
       categories: ["target"],
       roles: ["damage"],
       effects: ["debuff"],
-      affectedStats: [],
+      affectedStats: [{ stat: "defense", stage: -1, accuracy: 30 }],
       affectedStats2: [],
       element: "void",
       category: "DAMAGE_STATUS",
       priority: 0,
       target: "SINGLE",
-      moveEffects: [
-        {
-          type: "STAT_CHANGE",
-          chance: 30,
-          target: "TARGET",
-          statChanges: [{ stat: "defense", stages: -1 }],
-        },
-      ],
+      moveEffects: [],
       power: 110,
       accuracy: 90,
       healamount: 0,
@@ -153,6 +120,10 @@ async function main() {
           priority: move.priority,
           target: move.target,
           moveEffects: move.moveEffects,
+          ...(Array.isArray(existing.affectedStats) && !existing.affectedStats.length
+            ? { affectedStats: move.affectedStats } : {}),
+          ...(Array.isArray(existing.affectedStats2) && !existing.affectedStats2.length
+            ? { affectedStats2: move.affectedStats2 } : {}),
         },
       });
     } else {

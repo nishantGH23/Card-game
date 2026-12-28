@@ -97,10 +97,7 @@ export function ensureBattleCard(card: Deck | BattleCard): BattleCard {
   return battleCard;
 }
 
-/**
- * Extracts structured MoveEffect[] from either the new `move.effects` format
- * or legacy `affectedStats` / `affectedStats2` arrays.
- */
+// Convert each stat row separately so every recipient gets an independent roll.
 function normalizeMoveEffects(move: Move): MoveEffect[] {
   const normalized: MoveEffect[] = [];
 
@@ -119,39 +116,26 @@ function normalizeMoveEffects(move: Move): MoveEffect[] {
 
   const roles = Array.isArray(move.roles) ? move.roles : [];
 
-  if (Array.isArray(move.affectedStats) && move.affectedStats.length > 0) {
-    const shouldApplySupport = roles.length === 0 || roles.includes("support");
-    if (shouldApplySupport) {
-      const statChanges = move.affectedStats
-        .filter((s) => s.stat !== "hp")
-        .map((s) => ({ stat: s.stat as StatName, stages: resolveStage(s) }))
-        .filter((s) => s.stages !== 0);
-      if (statChanges.length > 0) {
-        const isSelfMove =
-          move.target === "SELF" ||
-          move.targetTypes?.includes("self");
-        normalized.push({
-          type: "STAT_CHANGE",
-          chance: 100,
-          target: isSelfMove ? "SELF" : "TARGET",
-          statChanges,
-        });
-      }
+  const supportChanges = (rows: Move["affectedStats"], target: "SELF" | "TARGET" | "PARTY_MEMBER") => {
+    if (!Array.isArray(rows)) return;
+    for (const row of rows) {
+      const stages = resolveStage(row);
+      if (row.stat === "hp" || !stages) continue;
+      normalized.push({
+        type: "STAT_CHANGE",
+        target,
+        chance: row.accuracy ?? 100,
+        statChanges: [{ stat: row.stat as StatName, stages }],
+      });
     }
+  };
+  if (!roles.length || roles.includes("support") || roles.includes("damage")) {
+    const self = move.target === "SELF" || move.targetTypes?.includes("self");
+    supportChanges(move.affectedStats, self ? "SELF" : "TARGET");
   }
 
   // Mixed support moves reserve affectedStats2 for the partner and selfeffects for the caster.
   const supportsPartner = roles.includes("supportpartymember");
-  const supportChanges = (rows: Move["affectedStats2"], target: "SELF" | "PARTY_MEMBER") => {
-    if (!Array.isArray(rows)) return;
-    const statChanges = rows
-      .filter(s => s.stat !== "hp")
-      .map(s => ({ stat: s.stat as StatName, stages: resolveStage(s) }))
-      .filter(s => s.stages !== 0);
-    if (statChanges.length) {
-      normalized.push({ type: "STAT_CHANGE", chance: 100, target, statChanges });
-    }
-  };
   if (supportsPartner) supportChanges(move.affectedStats2, "PARTY_MEMBER");
   if (roles.includes("selfsupport")) {
     const rows = !supportsPartner && move.affectedStats2?.length ? move.affectedStats2 : move.selfeffects;

@@ -87,9 +87,8 @@ export type ActiveDurationEffect = {
  * @example Flamethrower:
  *   effects: [{ type: "BURN", chance: 10, target: "TARGET" }]
  *
- * @example Crunch:
- *   effects: [{ type: "STAT_CHANGE", chance: 20, target: "TARGET",
- *               statChanges: [{ stat: "defense", stages: -1 }] }]
+ * @example Volcanic Rock:
+ *   affectedStats: [{ stat: "defense", stage: -1, accuracy: 20 }]
  */
 export type StatusEffect = { effectname: Exclude<StatusCondition, "flinch" | null>; accuracy: number };
 
@@ -126,12 +125,13 @@ export type MoveTarget =
 // MOVE
 // ---------------------------------------------------------------------------
 
+export type StatStageRow = { stat: string; stage?: number; stages?: number; amount?: number; accuracy?: number };
+
 /**
  * Full move definition — the equivalent of `struct BattleMove` in Pokémon Emerald.
  * Stored in the DB (Prisma `Move` model) and fetched once per battle.
  *
- * Key design: `effects[]` replaces the old `affectedStats` / `affectedStats2` split.
- * Each effect carries its own chance, type, and target — no ambiguity.
+ * Stat rows roll independently after a hit. Omitted accuracy means 100%.
  */
 export type Move = {
   combatType?: import("../battleEngine/combatTypes").CombatType;
@@ -166,15 +166,12 @@ export type Move = {
   updatedAt: string;
 
   // ---------------------------------------------------------------------------
-  // LEGACY COMPAT — kept so existing DB rows still parse without crashing.
-  // Will be removed in Step 7 (server-side engine refactor).
-  // ---------------------------------------------------------------------------
-  /** @deprecated Use `effects` with type STAT_CHANGE instead. */
-  affectedStats?: { stat: string; stage?: number; stages?: number; amount?: number }[];
+  /** Target stat changes, or caster changes on self-targeted moves. */
+  affectedStats?: StatStageRow[];
   /** Applies to the partner for supportpartymember, otherwise to the caster for selfsupport. */
-  affectedStats2?: { stat: string; stage?: number; stages?: number; amount?: number }[];
+  affectedStats2?: StatStageRow[];
   /** Self buffs when affectedStats2 is empty or used for the partner. */
-  selfeffects?: { stat: string; stage?: number; stages?: number; amount?: number }[];
+  selfeffects?: StatStageRow[];
   /** Per-turn duration effects applied when `roles` includes "durationeffect". */
   durationeffects?: DurationEffectRule[];
   /** @deprecated Use `target` (MoveTarget) instead. */
@@ -384,7 +381,7 @@ export type SelectedMove = {
 export type StatEffect = {
   id: string;
   moveDetails: Move;
-  affectedStats: { stat: string; stage?: number; stages?: number; amount?: number }[];
+  affectedStats: StatStageRow[];
   duration: number;
   targets: TargetDetails[];
 };

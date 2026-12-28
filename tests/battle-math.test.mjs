@@ -1224,6 +1224,7 @@ test("Demon Kick checks accuracy and Blood Burst spends 15% only on a hit", t =>
   assert.ok(run(use(51)).player2Deck[0].currentHP < 200);
   roll = .9;
   assert.equal(run(use(51)).player2Deck[0].currentHP, 200);
+  roll = .8; // Blood Burst hits at 90% accuracy, then misses after +1 evasion.
   assert.equal(run(use(52)).player1Deck[0].currentHP, 170);
   a.statStages.evasiveness = 1;
   const miss = run(use(52));
@@ -1319,4 +1320,57 @@ test("Field of Flowers only blooms on newly applied sleep", t => {
   enemy.substituteHP = 0;
   enemy.status = "burn";
   assert.deepEqual(cast(), []);
+});
+
+test("stat rolls use a strict cutoff, default to 100 and never turn hits into misses", t => {
+  let roll = .2;
+  t.mock.method(Math, "random", () => roll);
+  const rows = [
+    { stat: "attack", stage: 1, accuracy: 20 },
+    { stat: "spAttack", stage: 1 },
+    { stat: "speed", stage: 1, accuracy: 0 },
+  ];
+  const cast = () => applyCondition({ ...move, roles: ["damage", "selfsupport"],
+    affectedStats: rows, affectedStats2: rows, cooldown: 1 }).newState;
+  for (roll of [.2, .1999]) {
+    const state = cast();
+    assert.ok(state.player2Deck[0].currentHP < 200);
+    assert.equal(state.player1Deck[0].moveCooldowns.Test, 1);
+    for (const card of [state.player1Deck[0], state.player2Deck[0]]) {
+      const { attack, spAttack, speed } = card.statStages;
+      assert.deepEqual([attack, spAttack, speed], [roll < .2 ? 1 : 0, 1, 0]);
+    }
+  }
+});
+
+test("equal chances on partner stats roll separately and only after a hit", t => {
+  const actor = fighter("Player 1"), ally = { ...fighter("Player 1"), deckid: "ally" };
+  const enemy = fighter("Player 2");
+  const state = { round: 1, player1Deck: [actor, ally], player2Deck: [enemy] };
+  const buff = { ...move, power: 0, roles: ["supportpartymember"], affectedStats2: [
+    { stat: "attack", stage: 1, accuracy: 50 }, { stat: "speed", stage: 1, accuracy: 50 },
+  ] };
+  let roll = 0;
+  t.mock.method(Math, "random", () => (roll++ % 2 ? .8 : .2));
+  const cast = accuracy => processTurn(state, [actionBy(actor, { ...buff, accuracy }, enemy)]).newState.player1Deck[1];
+  const stages = cast(100).statStages;
+  assert.equal(stages.attack + stages.speed, 1);
+  assert.deepEqual(cast(10).statStages, ally.statStages);
+});
+
+test("Volcanic Rock and Hollow Purple read their Defense chances from the roster", t => {
+  const roster = getLocalCharacters();
+  const rock = roster.find(c => c.id === 10).movePool.find(m => m.id === 48);
+  const purple = roster.find(c => c.id === 1).movePool.find(m => m.id === 17);
+  for (const [spell, accuracy] of [[rock, 20], [purple, 30]]) {
+    assert.deepEqual(spell.affectedStats, [{ stat: "defense", stage: -1, accuracy }]);
+    assert.ok(!spell.effects.some(e => e.type === "STAT_CHANGE"));
+  }
+  const actor = fighter("Player 1"), enemy = fighter("Player 2");
+  const state = { round: 1, player1Deck: [actor], player2Deck: [enemy, { ...fighter("Player 2"), deckid: "second" }] };
+  // Force one target below the cutoff and the other above it.
+  const rolls = [.5, .5, .5, .5, .19, .5, .5, .5, .2];
+  t.mock.method(Math, "random", () => rolls.shift() ?? .5);
+  const { newState } = processTurn(state, [actionBy(actor, rock, enemy)]);
+  assert.deepEqual(newState.player2Deck.map(c => c.statStages.defense), [-1, 0]);
 });

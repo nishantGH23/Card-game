@@ -1,3 +1,4 @@
+import type { StatStageRow } from "../socket-server/src/types";
 import { parseCombatType } from "../socket-server/src/battleEngine/combatTypes";
 import { battleStats } from "../socket-server/src/battleEngine/statStages";
 // =============================================================================
@@ -106,14 +107,6 @@ const V2_MOVE_OVERRIDES: Record<string, any> = {
     category: "DAMAGE_STATUS",
     priority: 0,
     target: "SINGLE",
-    moveEffects: [
-      {
-        type: "STAT_CHANGE",
-        chance: 30,
-        target: "TARGET",
-        statChanges: [{ stat: "defense", stages: -1 }],
-      },
-    ],
   },
 };
 
@@ -128,9 +121,9 @@ function moveDetails(m: any) {
     ...m,
     combatType: parseCombatType(m.combatType),
     ...(override ?? {}),
-    affectedStats: m.affectedStats as { stat: string; stage?: number; amount?: number }[],
-    affectedStats2: m.affectedStats2 as { stat: string; stage?: number; amount?: number }[],
-    selfeffects: (m.selfeffects ?? []) as { stat: string; stage?: number; amount?: number }[],
+    affectedStats: m.affectedStats as StatStageRow[],
+    affectedStats2: m.affectedStats2 as StatStageRow[],
+    selfeffects: (m.selfeffects ?? []) as StatStageRow[],
     durationeffects: (m.durationeffects ?? []) as any[],
     effects:
       Array.isArray(moveEffects) && moveEffects.length > 0

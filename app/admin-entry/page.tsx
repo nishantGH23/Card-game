@@ -27,7 +27,6 @@ const ELEMENTS = ["normal", "fire", "ice", "water", "lightning", "dark", "psychi
 const CATEGORIES_V2 = ["DAMAGE", "STATUS", "DAMAGE_STATUS", "EXCEPTION"];
 const TARGETS_V2 = ["SINGLE", "DOUBLE", "SELECT", "ALL", "SELF", "PARTY_MEMBER"];
 const EFFECT_TYPES: EffectType[] = [
-  "STAT_CHANGE",
   "BURN",
   "PARALYZE",
   "POISON",
@@ -39,7 +38,7 @@ const EFFECT_TYPES: EffectType[] = [
 ];
 const STATS: StatName[] = ["attack", "defense", "spAttack", "spDefense", "speed", "accuracy", "evasiveness"];
 
-type StatStageRow = { stat: StatName; stage: number };
+type StatStageRow = { stat: StatName; stage: number; accuracy?: number };
 
 export default function AdminEntryPage() {
   const [tab, setTab] = useState<"move" | "character">("move");
@@ -128,10 +127,9 @@ export default function AdminEntryPage() {
     setMoveEffects((prev) => [
       ...prev,
       {
-        type: "STAT_CHANGE",
+        type: "FLINCH",
         chance: 100,
         target: "TARGET",
-        statChanges: [{ stat: "attack", stages: -1 }],
       },
     ]);
   };
@@ -322,7 +320,7 @@ export default function AdminEntryPage() {
       </div>
       {rows.length === 0 && <p className="text-xs text-white/40">None</p>}
       {rows.map((row, idx) => (
-        <div key={idx} className="grid grid-cols-3 gap-2 items-center">
+        <div key={idx} className="grid grid-cols-2 sm:grid-cols-4 gap-2 items-center">
           <select
             value={row.stat}
             onChange={(e) =>
@@ -347,6 +345,15 @@ export default function AdminEntryPage() {
             placeholder="stage (e.g. -1, 1, 2)"
             className={inputClass}
           />
+          <label className="text-xs text-white/70">
+            Accuracy (%)
+            <Input type="number" min={0} max={100} step="any" placeholder="100"
+              className={inputClass} value={row.accuracy ?? ""}
+              onChange={e => {
+                const accuracy = e.target.value === "" ? undefined : e.target.valueAsNumber;
+                setter(prev => prev.map((r, i) => i === idx ? { ...r, accuracy } : r));
+              }} />
+          </label>
           <Button
             type="button"
             variant="destructive"
@@ -479,9 +486,9 @@ export default function AdminEntryPage() {
                     {renderChipGroup("targetTypes (String[])", TARGET_TYPES_LEGACY, targetTypes, setTargetTypes)}
                   </div>
 
-                  {/* affectedStats, affectedStats2 & selfeffects (stage-based) */}
+                  <p className="text-xs text-white/70">Each stat rolls separately after the move hits. Leave accuracy blank for 100%.</p>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    {renderStatStageBuilder("affectedStats (role: support)", affectedStats, setAffectedStats)}
+                    {renderStatStageBuilder("affectedStats (support or damage)", affectedStats, setAffectedStats)}
                     {renderStatStageBuilder("affectedStats2 (selfsupport or supportpartymember)", affectedStats2, setAffectedStats2)}
                     {renderStatStageBuilder("selfeffects (selfsupport when affectedStats2 is empty or targets a partner)", selfeffects, setSelfeffects)}
                   </div>
@@ -634,45 +641,6 @@ export default function AdminEntryPage() {
                             <option value="SELF">SELF</option>
                           </select>
                         </div>
-                        {eff.type === "STAT_CHANGE" && (
-                          <>
-                            <div>
-                              <label className="text-[11px] text-white/60">stat</label>
-                              <select
-                                value={eff.statChanges?.[0]?.stat || "attack"}
-                                onChange={(e) =>
-                                  setMoveEffects((prev) =>
-                                    prev.map((x, i) =>
-                                      i === idx
-                                        ? { ...x, statChanges: [{ stat: e.target.value as StatName, stages: x.statChanges?.[0]?.stages ?? -1 }] }
-                                        : x
-                                    )
-                                  )
-                                }
-                                className={selectClass}
-                              >
-                                {STATS.map((s) => <option key={s} value={s}>{s}</option>)}
-                              </select>
-                            </div>
-                            <div>
-                              <label className="text-[11px] text-white/60">stages</label>
-                              <Input
-                                type="number"
-                                value={eff.statChanges?.[0]?.stages ?? -1}
-                                onChange={(e) =>
-                                  setMoveEffects((prev) =>
-                                    prev.map((x, i) =>
-                                      i === idx
-                                        ? { ...x, statChanges: [{ stat: x.statChanges?.[0]?.stat || "attack", stages: Number(e.target.value) }] }
-                                        : x
-                                    )
-                                  )
-                                }
-                                className={inputClass}
-                              />
-                            </div>
-                          </>
-                        )}
                         <Button
                           type="button"
                           variant="destructive"
