@@ -150,7 +150,8 @@
   .combat>header {gap:4px;flex-wrap:nowrap}
   .combat header h1 {font-size:clamp(14px,4vw,20px);white-space:nowrap}
   .combat .battle-controls button {min-width:38px}
-  @media(max-width:365px) { .combat header h1 em {display:none} }
+  @media(max-width:410px) { .combat header h1 em {display:none} }
+  @media(max-width:340px) { .combat header h1 {display:none} .combat .battle-controls {margin-left:auto} }
   .combat .battle-controls>div {padding:4px 6px}
   .combat .battle-controls>div>* {font-size:11px}
   .combat .battle-controls button {padding:8px;justify-content:center}

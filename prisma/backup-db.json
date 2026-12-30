@@ -57,7 +57,16 @@
       },
       "createdAt": "2025-08-05T17:56:15.923Z",
       "updatedAt": "2025-08-05T17:56:15.923Z",
-      "combatType": "Psyche"
+      "combatType": "Psyche",
+      "arena": {
+        "modalImage": "/images/characters/gojo.jpg",
+        "label": "Gojo",
+        "modelImage": "/arena-prototype/1.webp",
+        "facing": "right",
+        "color": "#baaaff",
+        "idleSeconds": 3.8,
+        "lean": 0.34
+      }
     },
     {
       "id": 2,
@@ -109,7 +118,16 @@
         "primaryColor": "#ef4444",
         "secondaryColor": "#450a0a"
       },
-      "combatType": "Chaos"
+      "combatType": "Chaos",
+      "arena": {
+        "modalImage": "/images/characters/sukuna.jpeg",
+        "label": "Sukuna",
+        "modelImage": "/arena-prototype/2.webp",
+        "facing": "right",
+        "color": "#ff5861",
+        "idleSeconds": 3.1,
+        "lean": -0.46
+      }
     },
     {
       "id": 3,
@@ -163,7 +181,16 @@
       },
       "createdAt": "2025-08-05T17:56:15.923Z",
       "updatedAt": "2025-08-05T17:56:15.923Z",
-      "combatType": "Instinct"
+      "combatType": "Instinct",
+      "arena": {
+        "modalImage": "/images/characters/akaza.jpeg",
+        "label": "Akaza",
+        "modelImage": "/arena-prototype/3.webp",
+        "facing": "right",
+        "color": "#57e7ff",
+        "idleSeconds": 2.4,
+        "lean": 0.55
+      }
     },
     {
       "id": 4,
@@ -226,7 +253,16 @@
       },
       "createdAt": "2025-08-05T18:12:25.866Z",
       "updatedAt": "2025-08-05T18:12:25.866Z",
-      "combatType": "Psyche"
+      "combatType": "Psyche",
+      "arena": {
+        "modalImage": "/images/characters/doma.jpeg",
+        "label": "Doma",
+        "modelImage": "/arena-prototype/4.webp",
+        "facing": "right",
+        "color": "#96f5ff",
+        "idleSeconds": 3.6,
+        "lean": -0.35
+      }
     },
     {
       "id": 5,
@@ -276,7 +312,16 @@
       },
       "createdAt": "2025-08-05T18:12:25.866Z",
       "updatedAt": "2025-08-05T18:12:25.866Z",
-      "combatType": "Dominion"
+      "combatType": "Dominion",
+      "arena": {
+        "modalImage": "/images/characters/muzan.png",
+        "label": "Muzan",
+        "modelImage": "/arena-prototype/5.webp",
+        "facing": "right",
+        "color": "#ff374c",
+        "idleSeconds": 4,
+        "lean": 0.22
+      }
     },
     {
       "id": 6,
@@ -326,7 +371,16 @@
       },
       "createdAt": "2025-08-05T18:12:25.866Z",
       "updatedAt": "2025-08-05T18:12:25.866Z",
-      "combatType": "Resolve"
+      "combatType": "Resolve",
+      "arena": {
+        "modalImage": "/images/characters/naruto.jpeg",
+        "label": "Naruto",
+        "modelImage": "/arena-prototype/6.webp",
+        "facing": "left",
+        "color": "#ffad32",
+        "idleSeconds": 2.7,
+        "lean": -0.52
+      }
     },
     {
       "id": 7,
@@ -376,7 +430,16 @@
       },
       "createdAt": "2025-08-05T18:12:25.866Z",
       "updatedAt": "2025-08-05T18:12:25.866Z",
-      "combatType": "Resolve"
+      "combatType": "Resolve",
+      "arena": {
+        "modalImage": "/images/characters/luffy.jpeg",
+        "label": "Luffy",
+        "modelImage": "/arena-prototype/7.webp",
+        "facing": "left",
+        "color": "#ff6b42",
+        "idleSeconds": 2.2,
+        "lean": 0.58
+      }
     },
     {
       "id": 8,
@@ -428,7 +491,16 @@
         "primaryColor": "#66ccff",
         "secondaryColor": "#003366"
       },
-      "combatType": "Dominion"
+      "combatType": "Dominion",
+      "arena": {
+        "modalImage": "/images/characters/sung_jinwoo.jpeg",
+        "label": "Jinwoo",
+        "modelImage": "/arena-prototype/8.webp",
+        "facing": "right",
+        "color": "#887aff",
+        "idleSeconds": 3.2,
+        "lean": -0.32
+      }
     },
     {
       "id": 9,
@@ -478,7 +550,16 @@
       },
       "createdAt": "2026-12-20T19:45:47.353Z",
       "updatedAt": "2026-12-20T19:45:47.353Z",
-      "combatType": "Might"
+      "combatType": "Might",
+      "arena": {
+        "modalImage": "/images/characters/saitama.jpeg",
+        "label": "Saitama",
+        "modelImage": "/arena-prototype/9.webp",
+        "facing": "right",
+        "color": "#ffce45",
+        "idleSeconds": 3.1,
+        "lean": 0.28
+      }
     },
     {
       "id": 10,
@@ -536,7 +617,16 @@
       },
       "createdAt": "2026-12-21T18:02:57.548Z",
       "updatedAt": "2026-12-21T18:02:57.548Z",
-      "combatType": "Divine"
+      "combatType": "Divine",
+      "arena": {
+        "modalImage": "/images/characters/gyomei.jpeg",
+        "label": "Gyomei",
+        "modelImage": "/arena-prototype/10.webp",
+        "facing": "right",
+        "color": "#c4cf74",
+        "idleSeconds": 4.2,
+        "lean": 0.18
+      }
     },
     {
       "id": 11,
@@ -592,7 +682,16 @@
         "borderColor": "#FFABC9",
         "glowColor": "rgba(255, 49, 108, 0.75)"
       },
-      "combatType": "Chaos"
+      "combatType": "Chaos",
+      "arena": {
+        "modalImage": "/images/characters/nezuko.jpeg",
+        "label": "Nezuko",
+        "modelImage": "/arena-prototype/11.webp",
+        "facing": "right",
+        "color": "#ff83b6",
+        "idleSeconds": 2.6,
+        "lean": 0.47
+      }
     },
     {
       "id": 12,
@@ -644,7 +743,16 @@
         "borderColor": "#C4FFF2",
         "glowColor": "rgba(93, 245, 216, 0.72)"
       },
-      "combatType": "Technique"
+      "combatType": "Technique",
+      "arena": {
+        "modalImage": "/images/characters/frieran.jpg",
+        "label": "Frieren",
+        "modelImage": "/arena-prototype/12.webp",
+        "facing": "right",
+        "color": "#9bf5db",
+        "idleSeconds": 3.9,
+        "lean": -0.24
+      }
     }
   ],
   "moves": [
@@ -783,6 +891,10 @@
       "exceptionHandler": null,
       "moveSound": null,
       "animation": "fire_arrow",
+      "arena": {
+        "animation": "fire_arrow",
+        "poses": ["/arena-prototype/fuga-draw.webp"]
+      },
       "relatedCharacters": [
         {
           "characterid": 2,
@@ -840,7 +952,12 @@
       "updatedAt": "2025-08-06T14:10:31.083Z",
       "cooldown": 3,
       "statuseffects": [],
-      "combatType": "Dominion"
+      "combatType": "Dominion",
+      "arena": {
+        "animation": "malevolent_shrine",
+        "poses": ["/arena-prototype/shrine-seal.webp"],
+        "background": "/arena-prototype/shrine.webp"
+      }
     },
     {
       "id": 6,
@@ -1262,7 +1379,12 @@
       "updatedAt": "2025-08-06T06:54:51.391Z",
       "cooldown": 3,
       "statuseffects": [],
-      "combatType": "Psyche"
+      "combatType": "Psyche",
+      "arena": {
+        "animation": "infinite_void",
+        "poses": ["/arena-prototype/void-seal.webp"],
+        "background": "/arena-prototype/void.webp"
+      }
     },
     {
       "id": 16,
@@ -1337,7 +1459,10 @@
       "updatedAt": "2025-08-06T06:54:51.391Z",
       "cooldown": 2,
       "statuseffects": [],
-      "combatType": "Divine"
+      "combatType": "Divine",
+      "arena": {
+        "animation": "violet_nova"
+      }
     },
     {
       "id": 18,
@@ -1374,6 +1499,10 @@
       "exceptionHandler": null,
       "moveSound": "",
       "animation": "compass_needle",
+      "arena": {
+        "animation": "compass_needle",
+        "poses": ["/arena-prototype/akaza-stance.webp"]
+      },
       "relatedCharacters": [
         {
           "characterid": 3,
@@ -1448,6 +1577,10 @@
       "exceptionHandler": null,
       "moveSound": "annihilation_type.mp3",
       "animation": "annihilation_type",
+      "arena": {
+        "animation": "annihilation_type",
+        "poses": ["/arena-prototype/akaza-stance.webp", "/arena-prototype/akaza-strike.webp"]
+      },
       "relatedCharacters": [
         {
           "characterid": 3,
@@ -1738,7 +1871,16 @@
       "description": "Hit one target with a spinning ball of chakra. Deals special damage without making contact. 80 power, 100% accuracy.",
       "cooldown": 0,
       "statuseffects": [],
-      "combatType": "Resolve"
+      "combatType": "Resolve",
+      "arena": {
+        "animation": "spiral_sphere",
+        "poses": [
+          "/arena-prototype/spiral-0.webp",
+          "/arena-prototype/spiral-1.webp",
+          "/arena-prototype/spiral-2.webp",
+          "/arena-prototype/spiral-3.webp"
+        ]
+      }
     },
     {
       "id": 28,
@@ -1914,13 +2056,20 @@
       "exceptionHandler": null,
       "moveSound": "Bajrang_Gun.mp3",
       "animation": "giant_punch",
+      "arena": {
+        "animation": "giant_punch",
+        "poses": [
+          "/arena-prototype/bajrang-rise.webp",
+          "/arena-prototype/bajrang-fist.webp"
+        ]
+      },
       "relatedCharacters": [
         {
           "characterid": 7,
           "name": "Monkey D. Luffy"
         }
       ],
-      "description": "Slam one target with a giant fist. This physical contact attack hits harder than Gum-Gum Pistol but can miss more often. 110 power, 80% accuracy.",
+      "description": "Slam one target with a giant fist. This physical contact attack hits harder than Gum-Gum Pistol but can miss more often. 120 power, 80% accuracy.",
       "cooldown": 2,
       "statuseffects": [],
       "combatType": "Resolve"
@@ -2071,6 +2220,10 @@
       "exceptionHandler": null,
       "moveSound": null,
       "animation": "ice_fan",
+      "arena": {
+        "animation": "ice_fan",
+        "poses": ["/arena-prototype/doma-fan.webp"]
+      },
       "relatedCharacters": [
         {
           "characterid": 4,
@@ -2198,6 +2351,13 @@
       "exceptionHandler": null,
       "moveSound": null,
       "animation": "serious_punch",
+      "arena": {
+        "animation": "serious_punch",
+        "poses": [
+          "/arena-prototype/saitama-windup.webp",
+          "/arena-prototype/saitama-strike.webp"
+        ]
+      },
       "relatedCharacters": [
         {
           "characterid": 9,
@@ -2725,6 +2885,13 @@
       "exceptionHandler": null,
       "moveSound": null,
       "animation": "demon_kick",
+      "arena": {
+        "animation": "demon_kick",
+        "poses": [
+          "/arena-prototype/nezuko-crouch.webp",
+          "/arena-prototype/nezuko-kick.webp"
+        ]
+      },
       "cooldown": 1,
       "id": 51,
       "name": "Demon Kick",
@@ -2900,6 +3067,10 @@
       "exceptionHandler": null,
       "moveSound": null,
       "animation": "zoltraak",
+      "arena": {
+        "animation": "zoltraak",
+        "poses": ["/arena-prototype/zoltraak.webp"]
+      },
       "cooldown": 0,
       "description": "Fire a precise magic bolt at one fighter for special damage. 90 power, 100% accuracy.",
       "relatedCharacters": [
@@ -2944,6 +3115,10 @@
       "exceptionHandler": null,
       "moveSound": null,
       "animation": "judradjim",
+      "arena": {
+        "animation": "judradjim",
+        "poses": ["/arena-prototype/judradjim.webp"]
+      },
       "cooldown": 2,
       "description": "Call lightning down on both opponents. Each hit has a 30% chance to paralyze. 80 power, 90% accuracy per target. 2-turn cooldown.",
       "relatedCharacters": [

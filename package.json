@@ -11,7 +11,7 @@
     "start-socket": "tsx socket-server/server.ts",
     "dev-socket": "tsx watch socket-server/server.ts",
     "android:web": "node --import tsx scripts/android-web.mjs",
-    "android:sync": "npm run android:web && cap sync android",
+    "android:sync": "npm run android:web && node scripts/android-voice.mjs && cap sync android",
     "android:open": "cap open android",
     "android:apk": "npm run android:sync && cd android && gradlew.bat assembleDebug",
     "android:test": "node scripts/test-android.mjs"

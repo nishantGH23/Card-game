@@ -1,0 +1,2 @@
+ALTER TABLE "Character" ADD COLUMN "arena" JSONB;
+ALTER TABLE "Move" ADD COLUMN "arena" JSONB;

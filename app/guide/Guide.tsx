@@ -156,6 +156,9 @@ function Lab({page,roster}:{page:number;roster:Fighter[]}) {
     case 2:return <>
       <p>Your fighters are below the VS sign. Choose a move or a switch for each active fighter. Confirm Moves locks your choices. Both sides choose before the round resolves.</p>
       <p>Press and hold a move or ability for half a second to read its effects without selecting it. Tap outside the panel to close it.</p>
+      <h3>Voice commands</h3>
+      <p>Tap the mic during move selection and allow microphone access. Speak one command at a time. Try “Listen, Gojo use Hollow Purple on the left” or “Sukuna use Malevolent Shrine”. You can also name the target separately. Say “Switch Gojo with Akaza” to queue a swap.</p>
+      <p>Check the highlighted choices before saying “Go”. Say “Cancel” to clear selections or “Stop listening” to keep them and turn off the mic. Listening ends on silence or confirmation. Your browser or phone may use an online speech service. Tap controls always work.</p>
       <div className="practice"><small>Practice · one attack</small>
       <div className="targets">{[2,3].map((id,i)=><button key={id} disabled={step!==1} onClick={()=>{setSlot(i);setStep(2)}}>
         <Portrait fighter={roster[id]}/><meter min="0" max="160" value={step===3&&slot===i?112:160}/>{step===3&&slot===i?112:160} / 160 HP</button>)}</div>

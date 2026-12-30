@@ -53,6 +53,64 @@ try {
   await page.getByRole("button",{name:/confirm moves/i}).waitFor({timeout:30000});
   assert.deepEqual(errors,[]);
   console.log("Offline portrait smoke test passed. Four active cards, no APIs, remote assets or sockets.");
+
+  // Test the real selection and confirmation handlers without live audio.
+  await page.evaluate(async () => {
+    const roster = await (await fetch("/fighters.json")).json();
+    sessionStorage.setItem("soloTeams", JSON.stringify([[1,2,3,4],[6,7,8,9]].map((ids,i) => ({
+      player: "Player " + (i+1),
+      characters: ids.map(id => {
+        const c = roster.find(f => f.id === id);
+        return { id, name: c.name, moves: c.movePool.slice(0,4) };
+      })
+    }))));
+  });
+  await page.addInitScript(() => {
+    window.SpeechRecognition = class {
+      start() { window.rec = this; }
+      abort() { window.rec = null; this.onend(); }
+    };
+  });
+  await page.reload();
+  const mic = page.getByRole("button",{name:"Voice commands"});
+  await mic.waitFor();
+  for (const width of [320,360,390]) {
+    await page.setViewportSize({width,height:844});
+    const bounds = await page.locator(".battle-controls").boundingBox();
+    assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= width + 1, "Controls overflow at " + width);
+  }
+  await mic.click({timeout:30000});
+  const speak = async text => {
+    await page.waitForFunction(() => !!window.rec);
+    await page.evaluate(text => {
+      const rec = window.rec;
+      window.rec = null;
+      rec.onresult({results:[[{transcript:text}]]});
+      rec.onend();
+    },text);
+  };
+  await speak("Go");
+  await page.getByText("Choose an action for each active fighter first.").waitFor();
+  await speak("Stop listening");
+  await page.getByRole("button",{name:"Stop listening"}).waitFor({state:"hidden"});
+  await mic.click();
+  await speak("Listen, Go Joe use Hollow Purple");
+  await page.getByText(/Say a target name/).waitFor();
+  await speak("on Naruto");
+  await page.locator('[data-chosen="true"]').first().waitFor();
+  await speak("Sukuna use Malevolent Shrine");
+  await page.locator('[data-chosen="true"]').nth(1).waitFor();
+  await speak("Cancel");
+  await page.getByText("Selections cleared.").waitFor();
+  assert.equal(await page.locator('[data-chosen="true"]').count(),0);
+  await speak("Gojo use hollow purple on the right");
+  await speak("Switch Sukuna with Akaza");
+  await page.getByText(/Switching to/).waitFor();
+  await speak("Go");
+  await page.getByText("Resolving",{exact:true}).first().waitFor();
+  assert.equal(await mic.getAttribute("aria-pressed"),"false");
+  assert.deepEqual(errors,[]);
+  console.log("Simulated speech passed for targets, cancel, switching, early and valid confirmation.");
 } finally {
   await browser?.close();
   server.close();

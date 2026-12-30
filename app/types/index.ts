@@ -134,6 +134,7 @@ export type StatStageRow = { stat: string; stage?: number; stages?: number; amou
  * Stat rows roll independently after a hit. Omitted accuracy means 100%.
  */
 export type Move = {
+  arena?: { animation: string; poses?: string[]; background?: string } | null;
   combatType?: import("../../socket-server/src/battleEngine/combatTypes").CombatType;
   id: number | "swap";
   name: string;
@@ -239,6 +240,15 @@ export type BaseStats = {
  * Existing code using `character.stats` continues to work.
  */
 export type Character = {
+  arena?: {
+    modelImage?: string;
+    modalImage?: string;
+    facing?: "left" | "right";
+    label?: string;
+    color?: string;
+    idleSeconds?: number;
+    lean?: number;
+  } | null;
   combatType?: import("../../socket-server/src/battleEngine/combatTypes").CombatType;
   id: number;
   name: string;

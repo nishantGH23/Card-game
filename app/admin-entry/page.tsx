@@ -78,6 +78,10 @@ export default function AdminEntryPage() {
 
   const [exceptionHandler, setExceptionHandler] = useState("");
   const [moveSound, setMoveSound] = useState("");
+  const [arenaAnimation,setArenaAnimation]=useState("");
+  const [arenaModel,setArenaModel]=useState("");
+  const [arenaPortrait,setArenaPortrait]=useState("");
+  const [arenaFacing,setArenaFacing]=useState("right");
   const [animation, setAnimation] = useState("");
   const [moveDesc, setMoveDesc] = useState("");
 
@@ -169,6 +173,7 @@ export default function AdminEntryPage() {
           contact,
           exceptionHandler: exceptionHandler.trim() || null,
           moveSound: moveSound.trim() || null,
+          arena: arenaAnimation ? {animation:arenaAnimation} : undefined,
           animation: animation.trim() || null,
           description: moveDesc.trim(),
         }),
@@ -189,7 +194,7 @@ export default function AdminEntryPage() {
         setExceptionHandler("");
         setMoveSound("");
         setMoveCombat("");
-        setAnimation("");
+        setAnimation("");setArenaAnimation("");
         await loadData();
       }
     } finally {
@@ -239,6 +244,9 @@ export default function AdminEntryPage() {
           name: charName.trim(),
           title: charTitle.trim() || "Fighter",
           universe: charUniverse.trim() || "Multiverse",
+          arena: arenaModel.trim()||arenaPortrait.trim() ? {
+            modelImage:arenaModel.trim()||undefined,modalImage:arenaPortrait.trim()||undefined,facing:arenaFacing
+          }:undefined,
           image: charImage.trim() || "/images/landing-bg.png",
           description: charDesc.trim(),
           stats: { hp, attack, defense, spAttack, spDefense, speed },
@@ -261,7 +269,7 @@ export default function AdminEntryPage() {
         setCharName("");
         setCharTitle("");
         setCharUniverse("");
-        setCharImage("");
+        setCharImage("");setArenaModel("");setArenaPortrait("");setArenaFacing("right");
         setCharDesc("");
         setSelectedAbilityIds([]);
         setSelectedMoveNames([]);
@@ -679,6 +687,13 @@ export default function AdminEntryPage() {
                     <Input value={moveDesc} onChange={(e) => setMoveDesc(e.target.value)} placeholder="Battle tooltip..." className={inputClass} />
                   </div>
 
+                  <label className="block text-sm">2.5D attack animation
+                    <select className={inputClass} value={arenaAnimation} onChange={e=>setArenaAnimation(e.target.value)}>
+                      <option value="">Use existing effect</option>
+                      <option value="violet_nova">Hollow Purple</option>
+                      <option value="spiral_sphere">Rasengan</option>
+                    </select>
+                  </label>
                   <Button type="submit" disabled={saving} className="w-full py-5 bg-red-800 hover:bg-red-700 font-bold">
                     {saving ? "Saving..." : "Save Move to backup-db.json"}
                   </Button>
@@ -738,6 +753,14 @@ export default function AdminEntryPage() {
                     <div>
                       <label className="text-xs text-white/70">image URL</label>
                       <Input value={charImage} onChange={(e) => setCharImage(e.target.value)} placeholder="https://..." className={inputClass} />
+                      <details className="mt-3 text-sm">
+                        <summary>2.5D appearance (optional)</summary>
+                        <label>Model image<Input value={arenaModel} onChange={e=>setArenaModel(e.target.value)} className={inputClass}/></label>
+                        <label>Modal portrait<Input value={arenaPortrait} onChange={e=>setArenaPortrait(e.target.value)} className={inputClass}/></label>
+                        <label>Model faces <select className={inputClass} value={arenaFacing} onChange={e=>setArenaFacing(e.target.value)}>
+                          <option value="right">Right</option><option value="left">Left</option>
+                        </select></label>
+                      </details>
                     </div>
                   </div>
 

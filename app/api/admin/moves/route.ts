@@ -73,6 +73,12 @@ export async function POST(req: Request) {
       contact: Boolean(body.contact),
       exceptionHandler: body.exceptionHandler ? String(body.exceptionHandler).trim() : null,
       moveSound: body.moveSound ? String(body.moveSound).trim() : null,
+      arena: body.arena?.animation ? {
+        animation: String(body.arena.animation).trim(),
+        poses: Array.isArray(body.arena.poses) ? body.arena.poses.map(String) :
+          db.moves.find(m=>m.arena?.animation===body.arena.animation)?.arena?.poses,
+        background: body.arena.background ? String(body.arena.background).trim() : undefined,
+      } : undefined,
       animation: body.animation ? String(body.animation).trim() : null,
       relatedCharacters: [],
       description: body.description ? String(body.description).trim() : "",

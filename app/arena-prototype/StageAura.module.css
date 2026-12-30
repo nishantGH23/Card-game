@@ -1,0 +1,73 @@
+.aura,.pulse,.flow {position:absolute;inset:0;pointer-events:none}
+.aura {container-type:size}
+.aura [data-up=true] {--light:#65ffda;--edge:#00adff}
+.aura [data-up=false] {--light:#ff8ca2;--edge:#ff284d}
+.pulse {
+  inset:0 -12%;color:var(--light);
+  animation:flare 840ms ease-out both;
+}
+.pulse[data-up=false] .flow {scale:1 -1}
+.seal {
+  position:absolute;left:0;bottom:-5%;width:100%;height:14%;
+  background:radial-gradient(ellipse,transparent 24%,currentColor 48%,transparent 70%);
+  filter:drop-shadow(0 0 4px var(--edge));
+  animation:open 800ms ease-out both;
+}
+.seal svg {
+  position:absolute;inset:0;margin:auto;width:100%;height:auto;aspect-ratio:1;
+  transform:scaleY(.23) rotate(0deg);animation:spin 1s linear both;
+}
+.surge {
+  position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,currentColor 14%,transparent 34% 66%,currentColor 86%,transparent);
+  mask-image:linear-gradient(transparent,#0008 72%,#000);
+  animation:ignite 680ms ease-out both;
+}
+.orbit {
+  position:absolute;left:3%;width:94%;height:11%;bottom:0;
+  border-radius:50%;border-bottom:2px solid white;border-inline:1px solid currentColor;
+  box-shadow:0 4px 5px -3px currentColor,0 7px 10px -5px var(--edge),inset 0 -7px 6px -5px currentColor;
+  animation:spiral 650ms ease-out both;
+}
+.arrows {
+  position:absolute;bottom:0;translate:-50% 0;width:clamp(14px,22cqw,30px);
+  color:white;filter:drop-shadow(0 0 2px var(--light)) drop-shadow(0 0 4px var(--edge));
+  animation:lift 720ms 60ms ease-out both;
+}
+.arrows svg {width:100%;height:auto}
+.flow i {
+  position:absolute;width:2px;height:10%;border-radius:100%;
+  background:linear-gradient(white,currentColor,transparent);
+  box-shadow:0 0 5px currentColor;animation:fly 600ms ease-out both;
+}
+.flow i:nth-of-type(odd) {width:4px;height:4px;rotate:45deg;border-radius:0;background:white}
+.readout {
+  position:absolute;top:61%;left:50%;translate:-50% -50%;
+  display:grid;justify-items:center;gap:2px;width:max-content;
+  animation:reveal 850ms both;
+}
+.readout span {
+  display:flex;align-items:center;gap:3px;white-space:nowrap;
+  padding:3px 7px;border-radius:5px;border:1px solid var(--light);
+  font:900 clamp(10px,10cqw,15px)/1.1 var(--font-geist-sans),sans-serif;
+  color:white;background:#0c101bef;box-shadow:0 0 8px #0009;
+}
+.readout svg {color:var(--light)}
+@keyframes flare {0%,100%{opacity:0} 14%,65%{opacity:1}}
+@keyframes open {from{scale:.2} 38%{scale:1.08} to{scale:.95}}
+@keyframes spin {to{transform:scaleY(.23) rotate(135deg)}}
+@keyframes ignite {from{scale:.7 0;transform-origin:bottom} to{scale:1 1;transform-origin:bottom;opacity:0}}
+@keyframes spiral {
+  from{translate:0 0;scale:.65;rotate:6deg;opacity:0}
+  22%,55%{opacity:1;scale:1}
+  to{translate:0 -88cqh;scale:.72;rotate:-14deg;opacity:0}
+}
+@keyframes lift {from{opacity:0} 25%,72%{opacity:1} to{translate:-50% -79cqh;opacity:0}}
+@keyframes fly {from{opacity:0} 18%,60%{opacity:1} to{translate:var(--drift) -84cqh;opacity:0}}
+@keyframes reveal {
+  from{opacity:0;scale:.75} 14%{opacity:1;scale:1.08} 25%,86%{opacity:1;scale:1} to{opacity:0}
+}
+@media (prefers-reduced-motion:reduce) {
+  .pulse {display:none}
+  .readout {animation:none}
+}

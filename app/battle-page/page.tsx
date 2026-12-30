@@ -2,6 +2,8 @@
 "use client";
 
 import { portrait } from "@/lib/portrait";
+import { BattleVoice } from "@/components/BattleVoice";
+import { parseCommand, spokenFighter, spokenMove, spokenTargets, readyToConfirm, unavailable } from "@/lib/battleEngine/voiceCommands";
 import { BattleJournal, LiveNotice, saveBattle } from "@/components/BattleJournal";
 import { createBattleAudio } from "@/lib/battleEngine/battleAudio";
 import { battleNote, eventDuration, type BattleNote } from "@/socket-server/src/battleEngine/playback";
@@ -29,6 +31,8 @@ import { useSocketContext } from "@/context/SocketContext";
 
 import ReplacementModal from "@/components/modals/ReplacementModal";
 import { processTurn, replaceFainted, replacementSlots, targetsFaintedFighter, triggerBattleStartSwitchIns } from "@/lib/battleEngine/engine";
+
+const voiceCommandsEnabled = false;
 
 const statusColors = {
   burn: "bg-orange-950 text-orange-200",
@@ -397,12 +401,12 @@ export default function BattlePage() {
 
   const confirmSwap = () => {
     if (!pendingSwap || selectedActiveIndexForSwap === null || pendingSwap.swapPlayer !== mapPlayer || processingMoves || hasConfirmedThisRound) return;
+    queueSwap(pendingSwap.benchIndex, selectedActiveIndexForSwap);
+  };
 
-    const { benchIndex, swapPlayer } = pendingSwap;
-    const isPlayer1 = swapPlayer.toLowerCase().includes("player 1");
-
-    const targetPlayer: "Player 1" | "Player 2" = isPlayer1 ? "Player 1" : "Player 2";
-    const deck = isPlayer1 ? player1Deck : player2Deck;
+  const queueSwap = (benchIndex: number, activeIndex: number) => {
+    const targetPlayer = bottomPlayer;
+    const deck = ownDeck;
     const active = deck.slice(0, 2);
     const benched = deck.slice(2);
     if (benched.length === 0) {
@@ -412,7 +416,7 @@ export default function BattlePage() {
       return;
     }
     const bIdx = Math.max(0, Math.min(benchIndex, benched.length - 1));
-    const aIdx = Math.max(0, Math.min(selectedActiveIndexForSwap, active.length - 1));
+    const aIdx = Math.max(0, Math.min(activeIndex, active.length - 1));
     const leavingCard = active[aIdx];
     const enteringCard = benched[bIdx];
 
@@ -439,6 +443,7 @@ export default function BattlePage() {
     setSwapSelectorOpen(false);
     setPendingSwap(null);
     setSelectedActiveIndexForSwap(null);
+    return true;
   };
 
   const cancelSwap = () => {
@@ -723,6 +728,72 @@ export default function BattlePage() {
   }, [socket, myRoomId, mapPlayer, router, audio]);
 
 
+  const voiceDisabled = !mapPlayer || !onlineReady || processingMoves || hasConfirmedThisRound ||
+    replacing || deckOpen || !!pendingSwap || swapSelectorOpen;
+  function voiceCommand(text: string): string | false {
+    if (voiceDisabled) return false;
+    const cmd = parseCommand(text);
+    const enemyDeck = bottomPlayer === "Player 1" ? player2Deck : player1Deck;
+    if (cmd.kind === "stop") return false;
+    if (cmd.kind === "listen") return "Ready. Say a fighter and move.";
+    if (cmd.kind === "cancel") {
+      setTargetModal(null);
+      setTempTargets([]);
+      setSelectedMoves([]);
+      return "Selections cleared.";
+    }
+    if (cmd.kind === "confirm") {
+      if (targetModal) return "Choose a target first.";
+      if (!readyToConfirm(bottomCards, selectedMoves)) return "Choose an action for each active fighter first.";
+      handleConfirm();
+      return false;
+    }
+    if (cmd.kind === "deck") {
+      if (targetModal) return "Finish targeting first.";
+      setDeckOpen(true);
+      return false;
+    }
+    if (cmd.kind === "target" && !targetModal) return "Try “fighter use move on the left”.";
+    const actor = cmd.kind === "target"
+      ? bottomCards.find(c => c.deckid === targetModal?.deckid)
+      : spokenFighter(cmd.actor, bottomCards);
+    if (!actor) return "Name one of your active fighters.";
+    if (cmd.kind === "change") {
+      setTargetModal(null);
+      setTempTargets([]);
+      void handleMoveSelect(actor.deckid, bottomPlayer, actor.character, actor.currentStats.hp, null);
+      return "Choose a new move for " + actor.character.name;
+    }
+    if (targetModal && cmd.kind !== "target") return "Say a target name, left, right or cancel.";
+    if (cmd.kind === "swap") {
+      const reserve = spokenFighter(cmd.reserve, ownDeck.slice(2));
+      if (!reserve) return "Name a healthy reserve.";
+      return queueSwap(ownDeck.indexOf(reserve) - 2, bottomCards.indexOf(actor))
+        ? actor.character.name + " → " + reserve.character.name : "Can't switch to that fighter.";
+    }
+    const skill = cmd.kind === "target" ? targetModal?.move : spokenMove(cmd.move, actor);
+    if (!skill) return "I couldn't match an equipped move.";
+    const reason = unavailable(actor, skill);
+    if (reason) return reason;
+    const type = skill.targetTypes?.[0];
+    const label = actor.character.name + " · " + skill.name;
+    if (type === "self" || type === "all") {
+      void handleMoveSelect(actor.deckid, bottomPlayer, actor.character, actor.currentStats.hp, skill);
+      return label + " selected.";
+    }
+    if (targetsFaintedFighter(skill) && !faintedFighters.length) return "No fainted fighters to revive.";
+    const query = type === "double" ? "both" : cmd.target;
+    if (!query) {
+      void handleMoveSelect(actor.deckid, bottomPlayer, actor.character, actor.currentStats.hp, skill);
+      return skill.name + " · Say a target name or tap a card.";
+    }
+    const targets = spokenTargets(query, actor, skill, ownDeck, enemyDeck);
+    if (!targets.length) return "Target unclear. Try a name or left/right.";
+    setSelectedMoves(prev => prev.filter(m => m.deckid !== actor.deckid));
+    addMove(actor.deckid, bottomPlayer, actor.character, targets, skill);
+    return label + " → " + targets.map(t => t.character.name).join(", ");
+  }
+
   return (
     <div className="arena-stage combat">
       <Sparks/>
@@ -744,6 +815,7 @@ export default function BattlePage() {
           </div>
 
           <BattleJournal notes={notes}/>
+          {voiceCommandsEnabled && <BattleVoice disabled={voiceDisabled} audio={audioRef} command={voiceCommand}/>}
           <button type="button" className="deck-trigger" aria-label="Open your deck" aria-haspopup="dialog" aria-expanded={deckOpen} disabled={!mapPlayer || replacing || processingMoves} title="Open your deck" onClick={() => setDeckOpen(true)}>
             <svg width="26" height="26" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
               <g className="deck-cards" fill="#482522">

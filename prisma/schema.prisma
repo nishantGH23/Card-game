@@ -17,6 +17,7 @@ model Character {
   title       String
   universe    String
   image       String
+  arena       Json?             // Optional 2.5D model, portrait, facing and idle settings
   description String
   stats       Json              // { hp, attack, defense, speed }
   movePool    Json              // [{ name, type, power, description }]
@@ -64,6 +65,7 @@ model Move {
   // Multimedia
   moveSound          String?
   animation          String?
+  arena              Json?      // Optional 2.5D animation key and assets
 
   // Metadata
   relatedCharacters  String[]

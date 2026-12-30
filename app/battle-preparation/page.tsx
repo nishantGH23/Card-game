@@ -26,6 +26,7 @@ interface Player {
 export default function BattlePreparation() {
   const solo = usePathname().replace(/\/$/, "") === "/solo";
   const [botError, setBotError] = useState(false);
+  const [arena, setArena] = useState(false);
   const [openModal, setOpenModal] = useState(false);
   const [teams, setTeams] = useState<any[]>([]);
   const router = useRouter();
@@ -105,7 +106,7 @@ export default function BattlePreparation() {
     if (!isHost || !bothReady) return;
     if (solo) {
       sessionStorage.setItem("soloTeams", JSON.stringify(teams));
-      router.push("/solo/battle");
+      router.push(arena ? "/solo/arena" : "/solo/battle");
       return;
     }
     if (socket?.connected) socket.emit("goToBattle", myRoomId);
@@ -138,6 +139,12 @@ export default function BattlePreparation() {
         </div>
         <p>{myReady ? "First two fighters start on the field." : "Choose four fighters. Your first two lead the battle."}</p>
         {botError && <p role="alert">Could not load bot. <a className="underline" href="/solo">Try again</a></p>}
+        {solo && <div role="group" aria-label="Battle style" className="mx-auto flex w-fit gap-1 rounded-lg border border-white/20 bg-black/60 p-1">
+          {["Cards","Arena"].map((label,i)=>
+            <button key={label} type="button" aria-pressed={arena===Boolean(i)}
+              className="rounded-md px-4 py-2 text-sm font-bold text-white/80 aria-pressed:bg-[#ff6549] aria-pressed:text-black"
+              onClick={()=>setArena(Boolean(i))}>{label}</button>)}
+        </div>}
         <div className="lineup-actions">
           <Button className={myReady ? "adjust-team" : "arena-action"} onClick={handleOpenModal}>
             {myReady ? "Edit squad" : "Select characters"}
