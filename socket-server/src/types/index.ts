@@ -411,6 +411,7 @@ export type FieldAnimation = { name: string; until: number; side?: PlayerType };
 
 export type BattleLogEntry = {
   castAnimation?: "compass_needle";
+  cloneEvent?: "summon" | "repeat";
   strikeAnimation?: import("../battleEngine/strikeAnimations").StrikeAnimation;
   shattersIce?: boolean;
   stageUpdates?: { deckid: string; stat: StatName; delta: number }[];

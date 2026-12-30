@@ -1,7 +1,9 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { ArrowLeft, RotateCcw, Swords, Crosshair, Check, Plus, X, Volume2, VolumeX, ArrowLeftRight, Shield, Zap, Flame, Wind } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { ArrowLeft, RotateCcw, Swords, Crosshair, Check, Plus, X, Volume2, VolumeX, ArrowLeftRight } from "lucide-react";
+import { TypeBadge } from "@/components/CombatType";
 import type { Character, Deck, Move, SelectedMove, BattleLogEntry, GameState } from "@/app/types";
 import { triggerBattleStartSwitchIns, processTurn, replaceFainted, replacementSlots } from "@/lib/battleEngine/engine";
 import { botActions, botReplacements, switchAction } from "@/lib/battleEngine/bot";
@@ -18,6 +20,7 @@ import { playSeriousPunch, SERIOUS_CONTACT } from "./seriousPunch";
 import { playSpell, type SpellCast } from "./frieren";
 import { Domain, domainName, type DomainName } from "./Domain";
 import { playSeal, REVEAL_MS } from "./domainSeal";
+import { CrystalClone } from "./CrystalClone";
 import { StageAura } from "./StageAura";
 import { Blizzard } from "@/components/Blizzard";
 import { FrozenLotuses } from "@/components/FrozenLotuses";
@@ -28,7 +31,6 @@ import s from "./arena.module.css";
 import { moveBlock } from "@/lib/soloArena";
 import ReplacementModal from "@/components/modals/ReplacementModal";
 import { Squad, TargetPicker } from "./TargetPicker";
-const icons = [Wind, Zap, Flame, Shield];
 const alive = (d: Deck) => d.currentStats.hp > 0;
 function stepForward(canvas: HTMLCanvasElement | null, cue: ReturnType<typeof strikeCue>) {
   const field = canvas?.parentElement;
@@ -77,12 +79,15 @@ function FighterBody({fighter,paused}:{fighter:Character;paused:boolean}) {
 
 const empty:Character[]=[];
 export default function Arena({roster=empty,initial}:{roster?:Character[];initial?:GameState}) {
+  const router=useRouter();
+  const menu=useRef<HTMLElement>(null);
   const [game,setGame] = useState<GameState>(()=>initial??start(roster));
   const [actor,setActor] = useState("");
   const [pending,setPending] = useState<Move>();
   const [orders,setOrders] = useState<Record<string,SelectedMove>>({});
   const [turn,setTurn] = useState<Turn>();
   const [event,setEvent] = useState<BattleLogEntry>();
+  const [clones,setClones]=useState<Record<string, BattleLogEntry["cloneEvent"]>>({});
   const [frame,setFrame] = useState(0);
   const [deckOpen,setDeckOpen]=useState(false);
   const [snapshot,setSnapshot]=useState<BattleLogEntry["deckUpdates"]>();
@@ -147,6 +152,7 @@ export default function Arena({roster=empty,initial}:{roster?:Character[];initia
     const opening=!result && initial ? triggerBattleStartSwitchIns(structuredClone(initial)) : undefined;
     const state=result??opening?.newState??start(roster,sorcerers);
     setSnapshot(undefined);
+    setClones({});
     setDeckOpen(false);
     setGame(state);
     setWeather(state.field?.weather);
@@ -164,7 +170,13 @@ export default function Arena({roster=empty,initial}:{roster?:Character[];initia
     } else setTurn(opening?.log.length?opening:undefined);
   }, [initial,roster,sorcerers]);
   useEffect(()=>{ if(initial)reset(); },[initial,reset]);
-  useEffect(()=>{if(initial && over)saveBattle(notes)},[initial,over,notes]);
+  useEffect(()=>{
+    if(!over)return;
+    saveBattle(notes);
+    const result=new URLSearchParams({mode:"solo"});
+    if(game.winner)result.set("winner",game.winner);
+    router.replace("/winner-page?"+result.toString());
+  },[over,game.winner,notes,router]);
   useEffect(()=>()=>{
     audio.stop();
   },[audio]);
@@ -178,13 +190,18 @@ export default function Arena({roster=empty,initial}:{roster?:Character[];initia
       if (!entry) return reset(result.newState);
       setEvent(entry);
       setFrame(index);
-      if(initial)setNotes(prev=>[...prev,battleNote(entry,game.round)]);
+      setNotes(prev=>[...prev,battleNote(entry,game.round)]);
       if(entry.weatherUpdate!==undefined)setWeather(entry.weatherUpdate);
       if(entry.hailHit)hail.current={target:entry.hailHit,time:performance.now()};
       const scene=entry.fieldAnimation;
       if(scene?.name==="frozen_lotuses")setLots(prev=>[...prev.filter(l=>l.side!==scene.side),scene]);
       if(entry.lotusExpired)setLots(prev=>prev.filter(l=>l.side!==entry.lotusExpired));
       let castDelay=0;
+      const {cloneEvent,actorDeckid}=entry;
+      if(cloneEvent && actorDeckid){
+        setClones(prev=>({...prev,[actorDeckid]:cloneEvent}));
+        if(cloneEvent==="summon")castDelay=1750;
+      }
       if(entry.castAnimation==="compass_needle" && entry.actorDeckid){
         const cast=result.actions?.find(a=>a.deckid===entry.actorDeckid)?.move;
         const compass=cast?.arena?.animation==="compass_needle"
@@ -255,7 +272,7 @@ export default function Arena({roster=empty,initial}:{roster?:Character[];initia
             if(special)delay=KICK_CONTACT;
             break;
           case "ice_fan":
-            special=playArctic(base,art?.[0],source,target,critical,!!next.shattersIce);
+            special=playArctic(base,art?.[0],source,target,critical,!!next.shattersIce,entry.cloneEvent==="repeat");
             if(special)delay=ARCTIC_CONTACT;
             break;
           case "annihilation_type":
@@ -295,6 +312,32 @@ export default function Arena({roster=empty,initial}:{roster?:Character[];initia
     setActor(id);
     setPending(undefined);
   }
+  const showingMoves=!!actor && !picking && !turn && !over && !deckOpen;
+  useLayoutEffect(()=>{
+    const panel=menu.current;
+    const field=panel?.parentElement;
+    const fighter=field?.querySelector<HTMLElement>('button[aria-expanded="true"]');
+    if(!showingMoves || !panel || !field || !fighter)return;
+    const place=()=>{
+      const bounds=field.getBoundingClientRect();
+      const box=fighter.getBoundingClientRect();
+      const left=box.right-bounds.left+6;
+      const top=box.top-bounds.top+(box.height-panel.offsetHeight)/2;
+      panel.style.left=Math.max(8,Math.min(left,bounds.width-panel.offsetWidth-8))+"px";
+      panel.style.top=Math.max(8,Math.min(top,bounds.height-panel.offsetHeight-8))+"px";
+    };
+    place();
+    const observer=new ResizeObserver(place);
+    [field,fighter,panel].forEach(element=>observer.observe(element));
+    const outside=(e:PointerEvent)=>{
+      if(e.target instanceof Node && !panel.contains(e.target) && !fighter.contains(e.target))select("");
+    };
+    document.addEventListener("pointerdown",outside,true);
+    return ()=>{
+      observer.disconnect();
+      document.removeEventListener("pointerdown",outside,true);
+    };
+  },[showingMoves,actor]);
   useEffect(()=>{
     if (!actor) return;
     function dismiss(e: KeyboardEvent) {
@@ -321,7 +364,7 @@ export default function Arena({roster=empty,initial}:{roster?:Character[];initia
     else setPending(pending===move ? undefined : move);
   }
   function fight() {
-    if (over) { audio.stop(); reset(); return; }
+    if (over) return;
     const actions=[...Object.values(orders),...botActions(game)];
     setTurn({...processTurn(game,actions),actions});
   }
@@ -367,6 +410,7 @@ export default function Arena({roster=empty,initial}:{roster?:Character[];initia
           const color=art?.color || d.character.theme?.primaryColor || "#ffb677";
           const slot=enemy ? (inner?s.rivalInner:s.rivalOuter) : (inner?s.allyInner:s.allyOuter);
           const hp=health[id] ?? d.currentStats.hp;
+          const clone=clones[id] ?? (d.crystalClone ? "waiting" : undefined);
           const target=!initial && enemy && picking && hp>0;
           const selected=!turn && !over && actor===id;
           const casting=event?.actorDeckid===id && event.type==="move";
@@ -377,13 +421,14 @@ export default function Arena({roster=empty,initial}:{roster?:Character[];initia
             className={[s.unit,slot,target?s.target:"",selected?s.active:"",casting?s.cast:"",hp<=0?s.out:""].join(" ")}
             data-facing={art?.facing} style={{"--tone":color,"--tempo":(art?.idleSeconds??3)+"s","--lean":(art?.lean??.4)+"deg"} as CSSProperties}>
             <span className={s.ring}/>
+            {hp>0 && clone && <CrystalClone phase={clone} side={enemy?-1:1} inner={inner} facing={art?.facing}/>}
             <span className={s.model} data-fighter={id} data-side={enemy?"rival":"ally"} data-light={color} data-dark="#44152a">
               <FighterBody fighter={d.character} paused={hp<=0 || over || casting ||
                 !!event?.targetDeckids?.includes(id) || event?.actorDeckid===id}/>
               {hp>0 && event?.stageUpdates?.length ? <StageAura key={frame}
                 updates={event.stageUpdates} deckid={id}/> : null}
             </span>
-            {(d.status || d.substituteHP || d.crystalClone) ? <span className={s.condition}>{[d.status,d.substituteHP?"Shield "+d.substituteHP:null,d.crystalClone?"Clone":null].filter(Boolean).join(" · ")}</span> : null}
+            {(d.status || d.substituteHP || (clone && clone!=="repeat")) ? <span className={s.condition}>{[d.status,d.substituteHP?"Shield "+d.substituteHP:null,clone && clone!=="repeat"?"Clone":null].filter(Boolean).join(" · ")}</span> : null}
             <span className={s.bar}>
               {target && <Crosshair size={21}/>}
               {!enemy && !turn && !over && hp>0 && <span className={s.badge}>
@@ -404,17 +449,16 @@ export default function Arena({roster=empty,initial}:{roster?:Character[];initia
           {lots.map(lot=><span key={lot.side}>Lotuses · {lot.side==="Player 1"?"Your side":"Rival side"} · {lot.until-game.round+1}T</span>)}
         </div>}
         <canvas ref={canvas} className={s.effects}/>
-        {actor && !picking && !turn && !over &&
-          <aside className={s.menu} data-inner={game.player1Deck[0]?.deckid===actor} aria-label={names[actor]+" moves"}>
+        {showingMoves &&
+          <aside ref={menu} className={s.menu} aria-label={names[actor]+" moves"}>
             <div className={s.heading}>{names[actor]}
               <button aria-label="Close moves" onClick={()=>select("")}><X size={16}/></button>
             </div>
-            <div className={s.moves}>{active?.character.selectedMoves.map((m:Move,i:number)=>{
+            <div className={s.moves}>{active?.character.selectedMoves.map((m:Move)=>{
               const fail=moveBlock(active,m,fallen.length>0);
-              const Icon=icons[i];
-              return <button key={m.id} onClick={()=>choose(m)} disabled={!!turn || over || !!fail}
+              return <button key={m.id} data-combat={m.combatType} onClick={()=>choose(m)} disabled={!!turn || over || !!fail}
                 aria-pressed={orders[actor]?.move.id===m.id} title={fail||m.description}>
-                <Icon size={21}/><span>{m.name}<small>{fail || ((m.power?m.power+" PWR":m.targetTypes?.[0]==="self"?"Self":"Status")+" · "+m.accuracy+"% ACC")}</small></span>
+                <TypeBadge value={m.combatType} compact/><span>{m.name}<small>{fail || ((m.power?m.power+" PWR":m.targetTypes?.[0]==="self"?"Self":"Status")+" · "+m.accuracy+"% ACC")}</small></span>
               </button>
             })}</div>
             {initial && <button className={s.swap} onClick={()=>setDeckOpen(true)}>Squad &amp; switch</button>}
@@ -441,11 +485,11 @@ export default function Arena({roster=empty,initial}:{roster?:Character[];initia
               {pending.targetTypes?.[0]==="select" &&
                 <button className={s.both} onClick={()=>assign(pending,rivals)}>Both foes</button>}
             </>
-            : over ? (game.winner==="Player 1"?"Victory":"Defeat") : null}
+            : null}
         </div>
-        {!turn && !actor && (ready || over) &&
+        {!turn && !actor && ready && !over &&
           <button className={s.confirm} onClick={fight}>
-            <Swords size={19}/>{over?"Rematch":"Fight"}
+            <Swords size={19}/>Fight
           </button>}
       </div>
     </section>

@@ -713,13 +713,14 @@ test("Arctic Execution doubles power and only thaws on direct damage", t => {
   const state = iceBattle();
   const target = state.player2Deck[0];
   const damage = power => calculateDamage(state.player1Deck[0], target, { ...move, moveType: "special", power }, false, false, 93);
-  assert.equal(castIce(state, 36).player2Deck[0].currentHP, 200 - damage(65));
+  const basePower = state.player1Deck[0].character.movePool.find(m => m.id === 36).power;
+  assert.equal(castIce(state, 36).player2Deck[0].currentHP, 200 - damage(basePower));
   target.status = "freeze";
   const shatters = () => processTurn(state, [actionBy(state.player1Deck[0], { id: 36 }, target)])
     .log.some(e => e.shattersIce && e.strikeAnimation === "ice_fan");
   assert.ok(shatters());
   const result = castIce(state, 36);
-  assert.equal(result.player2Deck[0].currentHP, 200 - damage(130));
+  assert.equal(result.player2Deck[0].currentHP, 200 - damage(basePower * 2));
   assert.equal(result.player2Deck[0].status, null);
   target.substituteHP = 1;
   assert.ok(!shatters());
@@ -734,15 +735,20 @@ test("Arctic Execution doubles power and only thaws on direct damage", t => {
 
 test("Crystal Clone skips exceptions and support, repeats once and recalculates after thaw", t => {
   t.mock.method(Math, "random", () => 0.5);
-  let state = castIce(iceBattle(), 37);
+  const summon = iceTurn(iceBattle(), 37);
+  assert.deepEqual(summon.log.filter(e=>e.cloneEvent).map(e=>e.cloneEvent), ["summon"]);
+  let state = summon.newState;
   state = castIce(state, 35);
   state = castIce(state, 34);
   assert.equal(state.player1Deck[0].crystalClone, true);
   assert.equal(state.player2Deck[0].status, "freeze");
-  const result = castIce(state, 36);
+  const echo = iceTurn(state, 36);
+  assert.deepEqual(echo.log.filter(e=>e.cloneEvent).map(e=>e.cloneEvent), ["repeat"]);
+  const result = echo.newState;
   const damage = power => calculateDamage(state.player1Deck[0], state.player2Deck[0],
     { ...move, moveType: "special", power }, false, false, 93);
-  assert.equal(result.player2Deck[0].currentHP, 200 - damage(130) - damage(26));
+  const basePower = state.player1Deck[0].character.movePool.find(m => m.id === 36).power;
+  assert.equal(result.player2Deck[0].currentHP, 200 - damage(basePower * 2) - damage(Math.floor(basePower * 0.4)));
   assert.equal(result.player2Deck[1].currentHP, 200);
   assert.equal(result.player1Deck[0].crystalClone, false);
   assert.equal(result.player1Deck[0].moveCooldowns["Arctic Execution"], 1);

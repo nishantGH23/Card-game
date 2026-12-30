@@ -141,7 +141,7 @@ const crystalClone: Handler = actor => {
   if (actor.crystalClone) return { type: "miss", message: "A Crystal Clone is already waiting!" };
   actor.crystalClone = true;
   return { type: "effect", actorDeckid: actor.deckid, sound: "stat_up",
-    message: actor.character.name + " summoned a Crystal Clone!" };
+    cloneEvent: "summon", message: actor.character.name + " summoned a Crystal Clone!" };
 };
 
 const frozenHeaven: Handler = (actor, _teams, _targets, move, field, round) => {

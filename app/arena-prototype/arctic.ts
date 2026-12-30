@@ -84,7 +84,7 @@ function wake(c:Brush,ms:number,distance:number,size:number) {
 }
 
 export function playArctic(base:HTMLCanvasElement|null,pose:HTMLImageElement|undefined,
-  actor:string,id:string,critical:boolean,shatters:boolean) {
+  actor:string,id:string,critical:boolean,shatters:boolean,repeat=false) {
   const field=base?.parentElement;
   if(!field || !pose?.naturalWidth || matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const source=field.querySelector<HTMLElement>('[data-fighter="'+actor+'"]');
@@ -99,11 +99,15 @@ export function playArctic(base:HTMLCanvasElement|null,pose:HTMLImageElement|und
   const dpi=Math.min(2,devicePixelRatio);
   canvas.width=box.width*dpi;canvas.height=box.height*dpi;c.scale(dpi,dpi);
   field.appendChild(canvas);
-  const unit=source.closest("button");
+  const caster=source.closest("button");
+  const clone=repeat ? caster?.querySelector<HTMLElement>("[data-crystal-clone]") : null;
+  const unit=clone ? null : caster;
   unit?.setAttribute("data-rushing","true");
   const dir=source.dataset.side==="rival"?-1:1;
-  const x=a.left+a.width/2-box.left, y=a.bottom-box.top;
-  const h=a.height, w=h*pose.naturalWidth/pose.naturalHeight;
+  const anchor=clone?.getBoundingClientRect() ?? a;
+  const x=anchor.left+anchor.width/2-box.left+Number(clone?.dataset.offset??0)*a.height;
+  const y=a.bottom-box.top-(clone?.06:0)*a.height;
+  const h=a.height*(clone?.86:1), w=h*pose.naturalWidth/pose.naturalHeight;
   // Anchor the flight to the gold fan in the attack artwork.
   const sx=x+dir*w*.31, sy=y-h*.85;
   const tx=b.left+b.width*.5-box.left, ty=b.top+b.height*.46-box.top;
@@ -136,7 +140,12 @@ export function playArctic(base:HTMLCanvasElement|null,pose:HTMLImageElement|und
     if(hit<0){
       c.save();
       c.translate(x,y);c.scale(dir,1);
+      if(clone){
+        c.filter="grayscale(1)";
+        c.globalAlpha=.85*(1-ease((ms-WINDUP)/460));
+      }
       c.drawImage(pose,-w*.47,-h,w,h);
+      c.filter="none";
       c.translate(w*.31,-h*.85);
       c.globalCompositeOperation="lighter";
       c.globalAlpha=clamp(ms/460)*(1-clamp((ms-940)/530));

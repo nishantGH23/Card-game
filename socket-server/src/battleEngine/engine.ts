@@ -586,6 +586,7 @@ export function processTurn(
       actorDeckid: attacker.deckid,
       delay: 1100,
     };
+    if (repeat) announcement.cloneEvent = "repeat";
     log.push(announcement);
     // Playback starts after resolution, so only successful moves get a clip.
     // A traveling strike belongs to the damage frame, including a hit on a substitute.
