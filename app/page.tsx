@@ -59,7 +59,7 @@ export default function LandingPage() {
         <button onClick={()=>rooms.current?.showModal()} aria-haspopup="dialog"><UsersRound/>Multiplayer<ChevronsRight/></button>
       </div>
       {process.env.NEXT_PUBLIC_ANDROID !== "1" && (
-        <a className="apk-download" href="https://github.com/nishantGH23/Anime-Clash-Releases/releases/latest/download/Anime-Clash-1.6.2.apk">
+        <a className="apk-download" href="https://github.com/nishantGH23/Anime-Clash-Releases/releases/latest/download/Anime-Clash-1.8.0.apk">
           <Download size={17} aria-hidden="true"/> Download Android APK
         </a>
       )}
