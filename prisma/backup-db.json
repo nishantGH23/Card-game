@@ -2230,7 +2230,7 @@
           "name": "Doma"
         }
       ],
-      "description": "Strike one enemy with 70 special power, doubled to 130 against a frozen fighter. Dealing direct damage thaws them. A substitute shields the fighter from thawing.",
+      "description": "Strike one enemy with 70 special power, doubled to 140 against a frozen fighter. Dealing direct damage thaws them. A substitute shields the fighter from thawing.",
       "cooldown": 1,
       "statuseffects": [],
       "category": "DAMAGE",

@@ -13,7 +13,7 @@ type Skill = Pick<Move, "name" | "description" | "combatType" | "cooldown"> & {
 type Ability = { id?: string; name: string; description?: string };
 type Detail = { item: Skill; ability: boolean; note?: string };
 
-export function useEffectReader() {
+export function useEffectReader(inspectOnly = false) {
   const [detail, setDetail] = useState<Detail | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const press = useRef<{ x: number; y: number; timer: number } | null>(null);
@@ -43,7 +43,20 @@ export function useEffectReader() {
   }
 
   function bind(data: Detail) {
+    function open() {
+      setDetail(data);
+      dialog.current?.showModal();
+    }
     return {
+      ...(inspectOnly && {
+        role: "button", tabIndex: 0,
+        onKeyDown(e: React.KeyboardEvent) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            open();
+          }
+        },
+      }),
       "data-effect-reader": true,
       onPointerDown(e: PointerEvent<HTMLElement>) {
         cancel();
@@ -52,8 +65,7 @@ export function useEffectReader() {
         const timer = window.setTimeout(() => {
           press.current = null;
           held.current = true;
-          setDetail(data);
-          dialog.current?.showModal();
+          open();
         }, 500);
         press.current = { x: e.clientX, y: e.clientY, timer };
       },
@@ -65,7 +77,13 @@ export function useEffectReader() {
       onPointerCancel: cancel,
       onPointerLeave: cancel,
       onContextMenu(e: MouseEvent) { e.preventDefault(); },
-      onClickCapture: suppressRelease,
+      onClickCapture(e: MouseEvent) {
+        suppressRelease(e);
+        if (inspectOnly && !e.defaultPrevented) {
+          e.stopPropagation();
+          open();
+        }
+      },
     };
   }
 

@@ -11,6 +11,7 @@ import { RotateCw } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface BattleCardProps {
+  inspectOnly?: boolean;
   crystalClone?: boolean;
   substituteHP?: number;
   character: Character;
@@ -31,6 +32,7 @@ interface BattleCardProps {
 }
 
 export default function BattleCard({
+  inspectOnly = false,
   character,
   currentHP,
   maxHP,
@@ -49,7 +51,7 @@ export default function BattleCard({
   isGlowing = false,
   isTargetGlowing = false,
 }: BattleCardProps) {
-  const reader = useEffectReader();
+  const reader = useEffectReader(inspectOnly);
   const [flipped, setFlipped] = useState(false);
 
   const selectedMoves =

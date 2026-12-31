@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowLeft, RotateCcw, Swords, Crosshair, Check, Plus, X, Volume2, VolumeX, ArrowLeftRight } from "lucide-react";
 import { TypeBadge } from "@/components/CombatType";
+import { Info } from "lucide-react";
+import { useFighterCard } from "./FighterCard";
 import type { Character, Deck, Move, SelectedMove, BattleLogEntry, GameState } from "@/app/types";
 import { triggerBattleStartSwitchIns, processTurn, replaceFainted, replacementSlots } from "@/lib/battleEngine/engine";
 import { botActions, botReplacements, switchAction } from "@/lib/battleEngine/bot";
@@ -369,6 +371,7 @@ export default function Arena({roster=empty,initial}:{roster?:Character[];initia
     setTurn({...processTurn(game,actions),actions});
   }
   const decks=snapshot??game;
+  const inspect=useFighterCard(!turn && !over && !picking && !deckOpen && game.phase!=="REPLACING");
   const domainMove=domain && all.flatMap(d=>d.character.movePool).find(m=>m.animation===domain);
   return <main className={s.page}>
     <audio ref={music} src="/sounds/background/hermit_battle_theme.mp3" loop />
@@ -414,12 +417,15 @@ export default function Arena({roster=empty,initial}:{roster?:Character[];initia
           const target=!initial && enemy && picking && hp>0;
           const selected=!turn && !over && actor===id;
           const casting=event?.actorDeckid===id && event.type==="move";
-          return <button key={id} aria-label={names[id]+" "+hp+" HP"} disabled={!!turn || over || hp<=0 || (enemy && !target)}
-            onClick={()=>{if(target) assign(pending,[d]); else select(selected && !picking ? "" : id)}}
-            aria-expanded={enemy ? undefined : selected && !picking}
-            aria-describedby={orders[id] && !turn ? "order-"+id : undefined}
+          const readable=inspect.enabled && hp>0;
+          return <div key={id}
             className={[s.unit,slot,target?s.target:"",selected?s.active:"",casting?s.cast:"",hp<=0?s.out:""].join(" ")}
             data-facing={art?.facing} style={{"--tone":color,"--tempo":(art?.idleSeconds??3)+"s","--lean":(art?.lean??.4)+"deg"} as CSSProperties}>
+            <button className={s.hitbox} aria-label={names[id]+" "+hp+" HP"} disabled={!!turn || over || hp<=0 || (enemy && !target && !readable)}
+              {...(readable ? inspect.hold(d) : {})}
+              onClick={()=>{if(target) assign(pending,[d]); else if(enemy) inspect.open(d); else select(selected && !picking ? "" : id)}}
+              aria-expanded={enemy ? undefined : selected && !picking}
+              aria-describedby={orders[id] && !turn ? "order-"+id : undefined}>
             <span className={s.ring}/>
             {hp>0 && clone && <CrystalClone phase={clone} side={enemy?-1:1} inner={inner} facing={art?.facing}/>}
             <span className={s.model} data-fighter={id} data-side={enemy?"rival":"ally"} data-light={color} data-dark="#44152a">
@@ -438,7 +444,10 @@ export default function Arena({roster=empty,initial}:{roster?:Character[];initia
               <i><span style={{width:100*hp/d.maxHP+"%"}}/></i>
             </span>
             {!turn && orders[id] && <span id={"order-"+id} className={s.order}>{orders[id].move.name}</span>}
-          </button>
+            </button>
+            {readable && <button className={s.info} aria-label={"View "+names[id]+" card"} title="View fighter card"
+              onClick={()=>inspect.open(d)}><Info size={16}/></button>}
+          </div>
         })}
         {weather?.kind==="blizzard" && <Blizzard hit={hail}/>}
         {lots.map(lot=><div key={lot.side} className={lot.side==="Player 1"?s.homeLotus:s.awayLotus}>
@@ -493,5 +502,6 @@ export default function Arena({roster=empty,initial}:{roster?:Character[];initia
           </button>}
       </div>
     </section>
+    {inspect.panel}
   </main>
 }
