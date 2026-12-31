@@ -2,102 +2,42 @@
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import CharacterCard from "@/components/CharacterCard/page";
-import CharacterDetailsView from "@/components/modals/CharacterDetailsView";
+import { usePreparation } from "@/context/Preparation";
 import { Plus, X } from "lucide-react";
 
-type Move = { name: string; type: string; power?: number; description?: string };
+export default function CharacterSelectionModal() {
+  const { roster, basePath, scroll, selected, setSelection, builds, edit, confirm, loadError } = usePreparation();
+  const router = useRouter();
 
-export default function CharacterSelectionModal({ open, onClose, onConfirm, player, initialTeam }: any) {
-  const [selected, setSelected] = useState<any[]>([]);
-  const [characters, setCharacters] = useState<any[]>([]);
-  const [inspectingCharId, setInspectingCharId] = useState<number | null>(null);
-  const [customMovesByCharId, setCustomMovesByCharId] = useState<Record<number, Move[]>>({});
-
-  // A rival confirming their squad can also refresh our team object. Keep the in-progress edits.
-  const wasOpen = useRef(false);
-  useEffect(() => {
-    const opening = open && !wasOpen.current;
-    wasOpen.current = open;
-    if (opening) {
-      setInspectingCharId(null);
-      setSelected(initialTeam ?? []);
-      setCustomMovesByCharId(Object.fromEntries((initialTeam ?? []).map((c: {id:number; moves: Move[]}) => [c.id, c.moves])));
-      fetch(process.env.NEXT_PUBLIC_ANDROID === "1" ? "/roster.json" : "/api/characters", { cache: "no-store" })
-        .then((res) => res.json())
-        .then((data) => setCharacters(data))
-        .catch((err) => console.error("Error fetching characters:", err));
-    }
-  }, [open, initialTeam]);
-
-  const toggleSelect = (id: number) => {
-    setSelected((prev) => {
-      if (prev.some((c) => c.id === id)) {
-        return prev.filter((c) => c.id !== id);
-      } else if (prev.length < 4) {
-        const char = characters.find((c) => c.id === id);
-        if (!char) return prev;
-        const moves = customMovesByCharId[id] ?? char.movePool.slice(0, 4);
-        return [
-          ...prev,
-          {
-            id: char.id,
-            name: char.name,
-            image: char.image,
-            universe: char.universe,
-            moves,
-          },
-        ];
-      }
-      return prev;
+  function toggleSelect(id: number) {
+    setSelection(prev => {
+      if (!prev) return prev;
+      if (prev.includes(id)) return prev.filter(pick => pick !== id);
+      return prev.length < 4 ? [...prev, id] : prev;
     });
-  };
-
-  const handleSaveLoadout = (id: number, moves: Move[]) => {
-    setCustomMovesByCharId((prev) => ({ ...prev, [id]: moves }));
-    setSelected((prev) => prev.map((c) => (c.id === id ? { ...c, moves } : c)));
-  };
-
-  const inspectingChar =
-    inspectingCharId !== null ? characters.find((c) => c.id === inspectingCharId) : null;
-
-  const handleConfirm = () => {
-    if (selected.length !== 4) return;
-    onConfirm(player, selected);
-    onClose();
-    setSelected([]);
-  };
+  }
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
+    <Dialog open onOpenChange={open => { if (!open) setSelection(null); }}>
       <DialogContent
         className="fighter-picker !w-[95vw] !max-w-[1250px] max-h-[92vh] flex flex-col bg-gradient-to-b from-[#211b1b] via-[#171618] to-black border border-white/10 shadow-2xl rounded-3xl p-3 sm:p-6 overflow-hidden"
       >
-        {inspectingChar ? (
-          <CharacterDetailsView
-            character={inspectingChar}
-            initialMoves={
-              customMovesByCharId[inspectingChar.id] ??
-              inspectingChar.movePool.slice(0, 4)
-            }
-            onBack={() => setInspectingCharId(null)}
-            onSaveLoadout={handleSaveLoadout}
-          />
-        ) : (
-        <>
         <DialogHeader className="shrink-0">
           <DialogTitle className="text-2xl sm:text-3xl font-extrabold text-center text-white tracking-tight">
             Choose <em>fighters</em>
           </DialogTitle>
           <p className="text-center text-white/55 mt-1 text-xs sm:text-sm">
-            Pick four in order. Flip a card to change moves.
+            Pick four in order. Tap ! to customize a fighter.
           </p>
         </DialogHeader>
 
         {/* Scrollable Compact Card Grid */}
-        <div className="fighter-grid">
-          {characters.map((char) => {
+        <div className="fighter-grid" ref={node => { if (node) node.scrollTop = scroll.current; }} onScroll={e => { scroll.current = e.currentTarget.scrollTop; }}>
+          {loadError && <p role="alert">Could not load fighters. <a href="">Try again</a></p>}
+          {!loadError && !roster.length && <p role="status">Loading fighters…</p>}
+          {roster.map((char) => {
             const idx = selected.findIndex((c) => c.id === char.id);
             return (
               <CharacterCard
@@ -105,10 +45,10 @@ export default function CharacterSelectionModal({ open, onClose, onConfirm, play
                 character={char}
                 selected={idx !== -1}
                 selectionOrder={idx !== -1 ? idx + 1 : undefined}
-                equippedMoves={customMovesByCharId[char.id]}
+                equippedMoves={builds[char.id].moves}
                 onSelect={toggleSelect}
-                onInspect={(id) => setInspectingCharId(id)}
-                onSelectionChange={(id, data) => handleSaveLoadout(id, data.moves)}
+                onInspect={id => router.push(basePath + "/studio?id=" + id)}
+                onSelectionChange={(id, data) => edit(char, { ...builds[id], moves: data.moves })}
               />
             );
           })}
@@ -160,7 +100,7 @@ export default function CharacterSelectionModal({ open, onClose, onConfirm, play
           </div>
 
           <Button
-            onClick={handleConfirm}
+            onClick={confirm}
             disabled={selected.length !== 4}
             className={`px-7 py-5 text-sm sm:text-base font-extrabold tracking-wide uppercase rounded-xl transition-all duration-300 ${
               selected.length === 4
@@ -171,8 +111,6 @@ export default function CharacterSelectionModal({ open, onClose, onConfirm, play
             Confirm <span className="hidden sm:inline">Team</span>
           </Button>
         </div>
-        </>
-        )}
       </DialogContent>
     </Dialog>
   );

@@ -1,7 +1,10 @@
-# Solo arena visuals
+# Arena visuals
 
-Choose **2.5D Arena** on /solo. Cards remains the default. Both use the same saved squad,
-bot, loadouts, and battle engine. /arena-prototype is still the fixed two-on-two demo.
+**Arena** is the default during solo and multiplayer squad selection. Choose **Cards** for the classic view.
+Each player chooses their own view. Arena and Cards share the same room, combat rules,
+loadouts, and server playback schedule. The host starts the match when both teams are ready.
+The multiplayer Arena route is /battle-page/arena. The solo bot runs locally on /solo/arena.
+The fixed two-on-two demo remains at /arena-prototype.
 
 The web app reads prisma/backup-db.json. The optional arena objects also have nullable
 JSONB columns in prisma/schema.prisma. Deploy the migration using your normal Prisma
@@ -27,6 +30,25 @@ Facing describes the original artwork. The renderer mirrors it when necessary.
 Modal images also serve as the fallback when a model is absent. Without either,
 the renderer uses the existing character image. Lean is in degrees. Use paths
 relative to public, beginning with a slash, for assets that should work offline.
+
+## Fighter Studio
+
+Open **!** on a roster entry to visit `/solo/studio?id=1` or `/battle-preparation/studio?id=1`.
+Drag to pan, zoom to inspect the artwork, and use the mirror button to change facing.
+The camera and stage are preview controls. The device remembers the move order,
+outfit and aura for each fighter. Confirm the team to send the edited squad into battle.
+
+Each original outfit comes from `arena.modelImage`. To offer more outfits, add an
+optional `designs` array inside that same character's `arena` object. For example
+
+    "designs": [
+      { "id": "winter", "name": "Winter", "modelImage": "/outfits/winter.webp", "facing": "left" }
+    ]
+
+Use a unique, stable ID within the fighter and include the artwork under public.
+The stage and Arena both resolve the selected ID against the current roster.
+All listed designs are selectable. Ownership checks would belong on the server
+when player accounts are introduced.
 
 ## Move
 

@@ -1,3 +1,4 @@
+import { strikeTime } from "./strikeTime";
 import { drawIceFan, FAN_BURST, FAN_FLIGHT } from "@/lib/battleEngine/iceFan";
 
 type Brush = CanvasRenderingContext2D;
@@ -84,7 +85,7 @@ function wake(c:Brush,ms:number,distance:number,size:number) {
 }
 
 export function playArctic(base:HTMLCanvasElement|null,pose:HTMLImageElement|undefined,
-  actor:string,id:string,critical:boolean,shatters:boolean,repeat=false) {
+  actor:string,id:string,critical:boolean,shatters:boolean,repeat=false,windowMs?:number) {
   const field=base?.parentElement;
   if(!field || !pose?.naturalWidth || matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const source=field.querySelector<HTMLElement>('[data-fighter="'+actor+'"]');
@@ -125,7 +126,7 @@ export function playArctic(base:HTMLCanvasElement|null,pose:HTMLImageElement|und
   };
   window.addEventListener("resize",stop);
   const draw=(now:number)=>{
-    const ms=Math.max(0,now-start), hit=ms-ARCTIC_CONTACT;
+    const ms=strikeTime(now-start,ARCTIC_CONTACT,windowMs), hit=ms-ARCTIC_CONTACT;
     if(hit>=FAN_BURST || !canvas.isConnected)return stop();
     frame=requestAnimationFrame(draw);
     c.clearRect(0,0,box.width,box.height);

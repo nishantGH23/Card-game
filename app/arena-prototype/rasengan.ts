@@ -1,3 +1,4 @@
+import { strikeTime } from "./strikeTime";
 type Brush = CanvasRenderingContext2D;
 const TAU = Math.PI * 2;
 const clamp = (v:number) => Math.max(0, Math.min(1,v));
@@ -80,7 +81,7 @@ function impact(c:Brush,r:number,t:number,critical:boolean) {
   }
   c.restore();
 }
-export function playRasengan(base:HTMLCanvasElement|null, poses:HTMLImageElement[], actor:string, id:string, critical:boolean) {
+export function playRasengan(base:HTMLCanvasElement|null, poses:HTMLImageElement[], actor:string, id:string, critical:boolean,windowMs?:number) {
   const field=base?.parentElement;
   if(!field || matchMedia("(prefers-reduced-motion: reduce)").matches ||
      poses.length!==4 || poses.some(img=>!img.naturalWidth)) return;
@@ -126,7 +127,7 @@ export function playRasengan(base:HTMLCanvasElement|null, poses:HTMLImageElement
     recoil?.cancel();
   }
   const draw = (time:number) => {
-    const ms=Math.max(0,time-start);
+    const ms=strikeTime(time-start,CONTACT_MS,windowMs);
     if(ms>=END || !overlay.isConnected) { clear(); return; }
     frame=requestAnimationFrame(draw);
     const hit=ms-CONTACT_MS;

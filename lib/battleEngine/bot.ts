@@ -10,7 +10,7 @@ function sample<T>(items: T[], count: number): T[] {
   return result;
 }
 
-export function createBotTeam(roster: Character[]) {
+export function createBotTeam(roster: Pick<Character, "id" | "name" | "movePool">[]) {
   const fighters = sample(roster.filter(c => c.movePool.length > 0), 4);
   if (fighters.length < 4) throw new Error("Solo play requires four fighters with moves.");
   return {

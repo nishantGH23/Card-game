@@ -80,7 +80,8 @@ const result = spawnSync(process.execPath,[resolve("node_modules/next/dist/bin/n
 if (result.error) throw result.error;
 if (result.status !== 0) process.exit(result.status ?? 1);
 for (const path of ["index.html","create-room-page/index.html","join-room-page/index.html","waiting-room/index.html",
-  "battle-preparation/index.html","battle-page/index.html","solo/index.html","solo/battle/index.html","guide/index.html",
+  "battle-preparation/index.html","battle-page/index.html","battle-page/arena/index.html","solo/index.html","solo/battle/index.html","solo/arena/index.html","guide/index.html",
+  "solo/studio/index.html","battle-preparation/studio/index.html","images/moon-terrace.webp",
   "winner-page/index.html","roster.json","fighters.json"]) {
   if (!existsSync(join(stage,"out",path))) throw Error("Missing Android asset " + path);
 }

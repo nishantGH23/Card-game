@@ -9,20 +9,7 @@ import { Heart, Sword, Shield, Zap, RotateCw } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import MoveSelectionModal from "@/components/modals/MoveSelectionModal";
 
-type Move = { combatType?: import("@/socket-server/src/battleEngine/combatTypes").CombatType; name: string; type: string; power?: number; description?: string };
-type Ability = { id?: string; name: string; description: string };
-type Character = {
-  combatType?: import("@/socket-server/src/battleEngine/combatTypes").CombatType;
-  id: number;
-  name: string;
-  title: string;
-  universe: string;
-  image: string;
-  stats: { spAttack: number; spDefense: number; hp: number; attack: number; defense: number; speed: number };
-  movePool: Move[];
-  abilities: Ability[];
-  theme: { primaryColor: string; secondaryColor: string; borderColor: string; glowColor: string };
-};
+import type { RosterMove as Move, RosterFighter as Character } from "@/lib/fighterStyle";
 
 export default function CharacterCard({
   character,
@@ -73,9 +60,6 @@ export default function CharacterCard({
 
   const handleSelectClick = () => {
     onSelect(character.id);
-    if (!selected) {
-      onSelectionChange(character.id, { name: character.name, moves: selectedMoves });
-    }
   };
 
   const handleFlip = (e: React.MouseEvent) => {
@@ -150,6 +134,7 @@ export default function CharacterCard({
                     onInspect(character.id);
                   }}
                   title="Character details & loadout"
+                  aria-label={"Customize " + character.name}
                   className="w-7 h-7 rounded-full bg-black/65 hover:bg-amber-500 border border-amber-400/50 text-amber-300 hover:text-black font-black text-xs flex items-center justify-center backdrop-blur-sm transition"
                 >
                   !
@@ -303,7 +288,7 @@ export default function CharacterCard({
         <MoveSelectionModal
           open={moveModalOpen}
           onClose={() => setMoveModalOpen(false)}
-          movePool={character.movePool}
+          movePool={character.movePool.filter(move => !selectedMoves.some((m, i) => i !== moveIndexToEdit && m.id === move.id))}
           onSelect={handleMoveSelect}
         />
       </div>

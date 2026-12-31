@@ -2,6 +2,7 @@
 "use client";
 
 import { portrait } from "@/lib/portrait";
+import { resolveLook } from "@/lib/fighterStyle";
 import { BattleVoice } from "@/components/BattleVoice";
 import { parseCommand, spokenFighter, spokenMove, spokenTargets, readyToConfirm, unavailable } from "@/lib/battleEngine/voiceCommands";
 import { BattleJournal, LiveNotice, saveBattle } from "@/components/BattleJournal";
@@ -215,7 +216,11 @@ export default function BattlePage() {
             return {
               deckid: uuidv4(),
               player: team.player,
-              character: { ...(myRoomId ? portrait(fullChar, "web") : fullChar), selectedMoves },
+              // A Cards host also supplies the initial deck for an Arena opponent.
+              character: {
+                ...(myRoomId ? portrait(fullChar, "web") : fullChar), selectedMoves,
+                arena: resolveLook(fullChar?.arena, char).art,
+              },
               maxHP: fullChar?.stats?.hp || 100,
               currentStats: { ...fullChar?.stats }
             };

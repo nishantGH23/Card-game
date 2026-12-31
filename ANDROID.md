@@ -11,6 +11,11 @@ The portrait Android app supports offline solo play and online multiplayer. The 
 
 Run `node scripts/test-android-online.mjs` after sync to test the exported app with two Chrome sessions. This opens a temporary room on the configured server and compares the battle states after one turn.
 
+Use `--arena` for two Arena players or `--mixed` for Cards against Arena.
+To test a web host with an Android guest locally, set TEST_WEB_URL to http://localhost:3000
+and TEST_SOCKET_URL to ws://localhost:3001 with both development servers running.
+The socket override applies only to the browser test of the Android export.
+
 ## Everyday changes
 
 - Edit the original game files once. Use `npm run dev` and `npm run build` for the website.

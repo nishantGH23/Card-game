@@ -1,3 +1,4 @@
+import { strikeTime } from "./strikeTime";
 type Brush=CanvasRenderingContext2D;
 const LAUNCH=460;
 export const KICK_CONTACT=1030;
@@ -66,7 +67,7 @@ function impact(c:Brush,r:number,u:number) {
 }
 
 export function playDemonKick(base:HTMLCanvasElement|null,poses:HTMLImageElement[]|undefined,
-  actor:string,id:string,critical:boolean){
+  actor:string,id:string,critical:boolean,windowMs?:number){
   const field=base?.parentElement;
   if(!field || !poses?.[0]?.naturalWidth || !poses[1]?.naturalWidth ||
     matchMedia("(prefers-reduced-motion: reduce)").matches)return;
@@ -101,7 +102,7 @@ export function playDemonKick(base:HTMLCanvasElement|null,poses:HTMLImageElement
   };
   window.addEventListener("resize",stop);
   const draw=(now:number)=>{
-    const t=Math.max(0,now-start),hit=t-KICK_CONTACT;
+    const t=strikeTime(now-start,KICK_CONTACT,windowMs),hit=t-KICK_CONTACT;
     if(hit>=810 || !canvas.isConnected)return stop();
     frame=requestAnimationFrame(draw);
     c.clearRect(0,0,box.width,box.height);

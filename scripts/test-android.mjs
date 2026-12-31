@@ -42,6 +42,8 @@ try {
   console.log("Offline portraits decoded:", portraits.roster.length);
   assert.equal(await page.getByRole("button",{name:"Multiplayer"}).count(),1);
   await page.getByText("Single Player").click();
+  await page.getByRole("button",{name:"Arena",exact:true,pressed:true}).waitFor();
+  await page.getByRole("button",{name:"Cards",exact:true}).click();
   await page.getByRole("button",{name:"Select characters"}).click();
   const cards = page.locator(".fighter-grid [role=button][aria-pressed]");
   await cards.first().waitFor();

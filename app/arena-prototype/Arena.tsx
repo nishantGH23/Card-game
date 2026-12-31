@@ -1,4 +1,5 @@
 "use client";
+import type { OnlineMatch } from "../battle-page/arena/page";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
@@ -67,7 +68,7 @@ function start(roster: Character[], sorcerers=false) {
     activePlayer1Count:2, activePlayer2Count:2,
   }).newState;
 }
-type Turn = ReturnType<typeof processTurn> & {actions?:SelectedMove[]};
+type Turn = ReturnType<typeof processTurn> & {actions?:SelectedMove[]; startsAt?:number};
 function FighterBody({fighter,paused}:{fighter:Character;paused:boolean}) {
   const [missing,setMissing]=useState(false);
   const model=!missing && fighter.arena?.modelImage;
@@ -80,7 +81,7 @@ function FighterBody({fighter,paused}:{fighter:Character;paused:boolean}) {
 }
 
 const empty:Character[]=[];
-export default function Arena({roster=empty,initial}:{roster?:Character[];initial?:GameState}) {
+export default function Arena({roster=empty,initial,online}:{online?:OnlineMatch;roster?:Character[];initial?:GameState}) {
   const router=useRouter();
   const menu=useRef<HTMLElement>(null);
   const [game,setGame] = useState<GameState>(()=>initial??start(roster));
@@ -141,8 +142,13 @@ export default function Arena({roster=empty,initial}:{roster?:Character[];initia
     for(const m of moves)if(m.arena?.poses?.length)poses.current.set(m.id,loadPoses(m.arena.poses));
   },[initial,roster]);
   const sorcerers = !initial && game.player1Deck.some(d=>d.deckid==="1");
-  const team = game.player1Deck.slice(0,2).filter(alive);
-  const rivals = game.player2Deck.slice(0,2).filter(alive);
+  const role=online?.role??"Player 1";
+  const home=role==="Player 1"?"player1Deck":"player2Deck";
+  const away=role==="Player 1"?"player2Deck":"player1Deck";
+  const own=game[home];
+  const packet=online?.packet;
+  const team = own.slice(0,2).filter(alive);
+  const rivals = game[away].slice(0,2).filter(alive);
   const all=[...game.player1Deck,...game.player2Deck];
   const fallen=all.filter(d=>!alive(d));
   const names=Object.fromEntries(all.map(d=>[d.deckid,d.character.arena?.label||d.character.name]));
@@ -167,18 +173,25 @@ export default function Arena({roster=empty,initial}:{roster?:Character[];initia
     setOrders({});
     setHealth({});
     setEvent(undefined);
-    if(state.phase==="REPLACING" && !replacementSlots(state.player1Deck).length){
+    if(!packet && state.phase==="REPLACING" && !replacementSlots(state.player1Deck).length){
       setTurn(replaceFainted(state,[],botReplacements(state.player2Deck)));
     } else setTurn(opening?.log.length?opening:undefined);
-  }, [initial,roster,sorcerers]);
-  useEffect(()=>{ if(initial)reset(); },[initial,reset]);
+  }, [initial,roster,sorcerers,packet]);
+  useEffect(()=>{
+    if(!packet){if(initial)reset();return}
+    const {playback,state,history,offset}=packet;
+    setNotes(history??[]);
+    if(!playback){reset(state);return}
+    reset(playback.before);
+    setTurn({log:playback.log,newState:state,startsAt:playback.startsAt-offset});
+  },[initial,reset,packet]);
   useEffect(()=>{
     if(!over)return;
     saveBattle(notes);
-    const result=new URLSearchParams({mode:"solo"});
-    if(game.winner)result.set("winner",game.winner);
+    const result=new URLSearchParams(online?{}:{mode:"solo"});
+    if(game.winner)result.set("winner",online?.names[game.winner]||game.winner);
     router.replace("/winner-page?"+result.toString());
-  },[over,game.winner,notes,router]);
+  },[over,game.winner,notes,router,online]);
   useEffect(()=>()=>{
     audio.stop();
   },[audio]);
@@ -187,9 +200,15 @@ export default function Arena({roster=empty,initial}:{roster?:Character[];initia
     const cleanups: Array<()=>void> = [];
     const storms=new Map<string,SpellCast>();
     let timer: number;
+    let due=turn.startsAt;
+    const moveFor=(id?:string,key?:string):Move|undefined=>
+      turn.actions?.find(a=>a.deckid===id)?.move ??
+      (key ? [...game.player1Deck,...game.player2Deck].find(d=>d.deckid===id)?.character.selectedMoves.find((m:Move)=>m.animation===key) : undefined);
     function play(index:number, result:Turn) {
       const entry = result.log[index];
       if (!entry) return reset(result.newState);
+      if(due!==undefined)due+=entry.delay??1100;
+      const expired=due!==undefined && due<=Date.now();
       setEvent(entry);
       setFrame(index);
       setNotes(prev=>[...prev,battleNote(entry,game.round)]);
@@ -204,8 +223,8 @@ export default function Arena({roster=empty,initial}:{roster?:Character[];initia
         setClones(prev=>({...prev,[actorDeckid]:cloneEvent}));
         if(cloneEvent==="summon")castDelay=1750;
       }
-      if(entry.castAnimation==="compass_needle" && entry.actorDeckid){
-        const cast=result.actions?.find(a=>a.deckid===entry.actorDeckid)?.move;
+      if(!expired && entry.castAnimation==="compass_needle" && entry.actorDeckid){
+        const cast=moveFor(entry.actorDeckid,entry.castAnimation);
         const compass=cast?.arena?.animation==="compass_needle"
           ? playAkaza(canvas.current,poses.current.get(cast.id),entry.actorDeckid)
           : undefined;
@@ -216,8 +235,8 @@ export default function Arena({roster=empty,initial}:{roster?:Character[];initia
       if(entry.deckUpdates){setSnapshot(entry.deckUpdates);setHealth({})}
       const expansion=domainName(entry.fieldAnimation?.name);
       if(expansion){
-        const cast=result.actions?.find(a=>a.deckid===entry.actorDeckid)?.move;
-        const seal=cast && cast.arena?.animation===expansion
+        const cast=moveFor(entry.actorDeckid,expansion);
+        const seal=!expired && cast && cast.arena?.animation===expansion
           ? playSeal(canvas.current,poses.current.get(cast.id)?.[0],expansion)
           : undefined;
         const reveal=()=>{
@@ -231,15 +250,17 @@ export default function Arena({roster=empty,initial}:{roster?:Character[];initia
           cleanups.push(seal,()=>clearTimeout(release));
         }else reveal();
       }
-      if (!muted.current) audio.play(entry);
+      if (!expired && !muted.current) audio.play(entry);
       if (entry.hpUpdates) setHealth(prev=>({
         ...prev,...Object.fromEntries(entry.hpUpdates!.map(h=>[h.deckid,h.currentHP]))
       }));
+      if(expired)return play(index+1,result);
       const next = result.log[index+1];
       const cue = strikeCue(next);
-      const move=cue && result.actions?.find(a=>a.deckid===cue.source)?.move;
+      const move=cue && moveFor(cue.source,next.strikeAnimation);
       let delay = expansion ? 2400+castDelay : cue ? 1200 : Math.max(castDelay,850,entry.delay ?? 0);
       let special:(()=>void)|undefined;
+      const windowMs=due===undefined?undefined:Math.max(1,due-Date.now());
       if(cue && move){
         const art=poses.current.get(move.id);
         const {source,target,critical}=cue;
@@ -253,7 +274,7 @@ export default function Arena({roster=empty,initial}:{roster?:Character[];initia
             if(!cast)break;
             const more=spell==="judradjim" && result.log.slice(index+2).some(e=>
               e.strikeAnimation===spell && strikeCue(e)?.source===source);
-            const contact=cast.aim(target,critical,more);
+            const contact=cast.aim(target,critical,more,windowMs);
             if(contact===undefined){cast.stop();storms.delete(source);break}
             if(more)storms.set(source,cast);
             else storms.delete(source);
@@ -262,35 +283,35 @@ export default function Arena({roster=empty,initial}:{roster?:Character[];initia
             break;
           }
           case "serious_punch":
-            special=playSeriousPunch(base,art,source,target,critical);
+            special=playSeriousPunch(base,art,source,target,critical,windowMs);
             if(special)delay=SERIOUS_CONTACT;
             break;
           case "giant_punch":
-            special=playBajrang(base,art,source,target,critical);
+            special=playBajrang(base,art,source,target,critical,windowMs);
             if(special)delay=BAJRANG_CONTACT;
             break;
           case "demon_kick":
-            special=playDemonKick(base,art,source,target,critical);
+            special=playDemonKick(base,art,source,target,critical,windowMs);
             if(special)delay=KICK_CONTACT;
             break;
           case "ice_fan":
-            special=playArctic(base,art?.[0],source,target,critical,!!next.shattersIce,entry.cloneEvent==="repeat");
+            special=playArctic(base,art?.[0],source,target,critical,!!next.shattersIce,entry.cloneEvent==="repeat",windowMs);
             if(special)delay=ARCTIC_CONTACT;
             break;
           case "annihilation_type":
-            special=playAkaza(base,art,source,target,critical);
+            special=playAkaza(base,art,source,target,critical,windowMs);
             if(special)delay=PUNCH_CONTACT;
             break;
           case "fire_arrow":
-            special=playFuga(base,art?.[0],source,target,critical);
+            special=playFuga(base,art?.[0],source,target,critical,windowMs);
             if(special)delay=FUGA_CONTACT;
             break;
           case "violet_nova":
-            special=playPurple(base,source,target,critical);
+            special=playPurple(base,source,target,critical,windowMs);
             if(special)delay=PURPLE_CONTACT;
             break;
           case "spiral_sphere":
-            special=playRasengan(base,art??[],source,target,critical);
+            special=playRasengan(base,art??[],source,target,critical,windowMs);
             if(special)delay=CONTACT_MS;
             break;
         }
@@ -299,17 +320,17 @@ export default function Arena({roster=empty,initial}:{roster?:Character[];initia
       else {
         const motion = stepForward(canvas.current,cue);
         if (motion) cleanups.push(motion);
-        const cleanup = queueStrike(canvas.current,next,delay);
+        const cleanup = queueStrike(canvas.current,next,due===undefined?delay:Math.max(0,due-Date.now()));
         if (cleanup) cleanups.push(cleanup);
       }
-      timer = window.setTimeout(()=>play(index+1,result),delay);
+      timer = window.setTimeout(()=>play(index+1,result),due===undefined?delay:Math.max(0,due-Date.now()));
     }
-    timer = window.setTimeout(()=>play(0,turn),10);
+    timer = window.setTimeout(()=>play(0,turn),due===undefined?10:Math.max(0,due-Date.now()));
     return ()=>{
       clearTimeout(timer);
       cleanups.forEach(fn=>fn());
     };
-  },[turn,audio,reset,initial,game.round]);
+  },[turn,audio,reset,initial,game]);
   function select(id:string) {
     setActor(id);
     setPending(undefined);
@@ -367,10 +388,12 @@ export default function Arena({roster=empty,initial}:{roster?:Character[];initia
   }
   function fight() {
     if (over) return;
+    if(online)return online.submit(game.round,Object.values(orders));
     const actions=[...Object.values(orders),...botActions(game)];
     setTurn({...processTurn(game,actions),actions});
   }
   const decks=snapshot??game;
+  const locked=online && (online.waiting || game.phase==="REPLACING");
   const inspect=useFighterCard(!turn && !over && !picking && !deckOpen && game.phase!=="REPLACING");
   const domainMove=domain && all.flatMap(d=>d.character.movePool).find(m=>m.animation===domain);
   return <main className={s.page}>
@@ -381,8 +404,8 @@ export default function Arena({roster=empty,initial}:{roster?:Character[];initia
       <div className={s.embers} aria-hidden>{Array.from({length:34},(_,i)=>
         <i key={i} style={{left:(i*37%100)+"%",animationDelay:-(i*1.37)+"s",animationDuration:5+i%7+"s"}}/>)}</div>
       <header className={s.top}>
-        <Link href={initial?"/solo":"/"} aria-label={initial?"Squad select":"Home"}><ArrowLeft size={19}/></Link>
-        {initial?<button className={s.switchTeam} disabled={!!turn || over || game.phase==="REPLACING"}
+        <Link href={initial&&!online?"/solo":"/"} aria-label={initial&&!online?"Squad select":"Home"}><ArrowLeft size={19}/></Link>
+        {initial?<button className={s.switchTeam} disabled={!!locked || !!turn || over || game.phase==="REPLACING"}
           onClick={()=>{select("");setDeckOpen(true)}}><ArrowLeftRight size={16}/>Squad</button>:
         <button className={s.switchTeam} disabled={!!turn}
           title={sorcerers?"Play as Naruto and Luffy":"Play as Gojo and Sukuna"}
@@ -403,11 +426,11 @@ export default function Arena({roster=empty,initial}:{roster?:Character[];initia
           }
           setSound(!sound);
         }}>{sound?<Volume2 size={18}/>:<VolumeX size={18}/>}</button>
-        <button aria-label="Restart battle" onClick={()=>{audio.stop();reset()}}><RotateCcw size={17}/></button>
+        {!online && <button aria-label="Restart battle" onClick={()=>{audio.stop();reset()}}><RotateCcw size={17}/></button>}
       </header>
       <div className={s.field} onClick={e=>{if(e.target===e.currentTarget) select("")}}>
-        {[...decks.player2Deck.slice(0,2),...decks.player1Deck.slice(0,2)].map((d,index)=>{
-          const id=d.deckid, enemy=d.player==="Player 2";
+        {[...decks[away].slice(0,2),...decks[home].slice(0,2)].map((d,index)=>{
+          const id=d.deckid, enemy=d.player!==role;
           const inner=initial?index%2===0:id==="6" || id==="1";
           const art=d.character.arena;
           const color=art?.color || d.character.theme?.primaryColor || "#ffb677";
@@ -420,10 +443,10 @@ export default function Arena({roster=empty,initial}:{roster?:Character[];initia
           const readable=inspect.enabled && hp>0;
           return <div key={id}
             className={[s.unit,slot,target?s.target:"",selected?s.active:"",casting?s.cast:"",hp<=0?s.out:""].join(" ")}
-            data-facing={art?.facing} style={{"--tone":color,"--tempo":(art?.idleSeconds??3)+"s","--lean":(art?.lean??.4)+"deg"} as CSSProperties}>
+            data-facing={art?.facing} data-aura={art?.customAura} style={{"--tone":color,"--tempo":(art?.idleSeconds??3)+"s","--lean":(art?.lean??.4)+"deg"} as CSSProperties}>
             <button className={s.hitbox} aria-label={names[id]+" "+hp+" HP"} disabled={!!turn || over || hp<=0 || (enemy && !target && !readable)}
               {...(readable ? inspect.hold(d) : {})}
-              onClick={()=>{if(target) assign(pending,[d]); else if(enemy) inspect.open(d); else select(selected && !picking ? "" : id)}}
+              onClick={()=>{if(target) assign(pending,[d]); else if(enemy || locked) inspect.open(d); else select(selected && !picking ? "" : id)}}
               aria-expanded={enemy ? undefined : selected && !picking}
               aria-describedby={orders[id] && !turn ? "order-"+id : undefined}>
             <span className={s.ring}/>
@@ -450,12 +473,12 @@ export default function Arena({roster=empty,initial}:{roster?:Character[];initia
           </div>
         })}
         {weather?.kind==="blizzard" && <Blizzard hit={hail}/>}
-        {lots.map(lot=><div key={lot.side} className={lot.side==="Player 1"?s.homeLotus:s.awayLotus}>
-          <FrozenLotuses until={lot.until} position={lot.side==="Player 1"?"bottom":"top"}/>
+        {lots.map(lot=><div key={lot.side} className={lot.side===role?s.homeLotus:s.awayLotus}>
+          <FrozenLotuses until={lot.until} position={lot.side===role?"bottom":"top"}/>
         </div>)}
         {!turn && (weather || lots.length>0) && <div className={s.fieldInfo}>
-          {weather && <span>Blizzard · {weather.owner==="Player 1"?"Yours":"Rival"} · {weather.until-game.round+1}T</span>}
-          {lots.map(lot=><span key={lot.side}>Lotuses · {lot.side==="Player 1"?"Your side":"Rival side"} · {lot.until-game.round+1}T</span>)}
+          {weather && <span>Blizzard · {weather.owner===role?"Yours":"Rival"} · {weather.until-game.round+1}T</span>}
+          {lots.map(lot=><span key={lot.side}>Lotuses · {lot.side===role?"Your side":"Rival side"} · {lot.until-game.round+1}T</span>)}
         </div>}
         <canvas ref={canvas} className={s.effects}/>
         {showingMoves &&
@@ -474,21 +497,21 @@ export default function Arena({roster=empty,initial}:{roster?:Character[];initia
           </aside>}
         {initial && picking && <TargetPicker actor={active} move={pending} game={game}
           onClose={()=>setPending(undefined)} onConfirm={cards=>assign(pending,cards)}/>}
-        {initial && !turn && game.phase==="REPLACING" && replacementSlots(game.player1Deck).length>0 &&
-          <ReplacementModal deck={game.player1Deck} onChoose={ids=>setTurn(replaceFainted(game,ids,botReplacements(game.player2Deck)))}/>}
-        {deckOpen && <Squad deck={game.player1Deck} actor={actor} orders={orders} close={()=>setDeckOpen(false)}
+        {initial && !turn && !online?.waiting && game.phase==="REPLACING" && replacementSlots(own).length>0 &&
+          <ReplacementModal deck={own} onChoose={ids=>online?online.replace(game.round,ids):setTurn(replaceFainted(game,ids,botReplacements(game.player2Deck)))}/>}
+        {deckOpen && <Squad deck={own} actor={actor} orders={orders} close={()=>setDeckOpen(false)}
           cancel={id=>{
             const next={...orders};
             delete next[id];
             setOrders(next);select("");setDeckOpen(false);
           }}
           swap={(i,j)=>{
-            const action=switchAction(game.player1Deck,i,j);
+            const action=switchAction(own,i,j);
             setOrders({...orders,[action.deckid]:action});select("");setDeckOpen(false);
           }}/>}
 
         <div className={s.notice} aria-live="polite">
-          {turn ? event?.message : picking && !initial ?
+          {turn ? event?.message : locked ? "Waiting for your rival…" : picking && !initial ?
             <>
               <button onClick={()=>select("")}>Target for {pending.name} <X size={15}/></button>
               {pending.targetTypes?.[0]==="select" &&
@@ -496,7 +519,7 @@ export default function Arena({roster=empty,initial}:{roster?:Character[];initia
             </>
             : null}
         </div>
-        {!turn && !actor && ready && !over &&
+        {!locked && !turn && !actor && ready && !over &&
           <button className={s.confirm} onClick={fight}>
             <Swords size={19}/>Fight
           </button>}

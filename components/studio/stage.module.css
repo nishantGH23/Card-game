@@ -1,0 +1,96 @@
+.viewport {
+  position:absolute; inset:0; overflow:hidden; isolation:isolate; background:#130d16;
+  --center:50%; --feet:25%; --size:63%; --controls:14%;
+}
+.scenery,.shade,.particles {position:absolute;inset:0;pointer-events:none}
+.scenery {
+  inset:-3% -4% 3%; background:center 45% / cover no-repeat;
+  translate:calc(var(--x) * -.18) calc(var(--y) * -.06);
+  scale:calc(1 + (var(--zoom) - 1)*.06);
+  animation:arrive .48s ease-out;
+}
+.shade {
+  background:
+    linear-gradient(0deg,#08070b 0%,#09080de0 10%,#09070a22 28%,transparent 55%,#0b060b44 87%,#09060bc9),
+    linear-gradient(90deg,#0b090edb 0%,#110c12bd 19%,#110c1266 28%,transparent 40%,transparent 60%,#0c090e77 81%,#09080bc7);
+}
+.camera {
+  position:absolute; left:var(--center); translate:-50% 0; top:0; height:100%; width:41%;
+  cursor:grab; user-select:none; touch-action:none; -webkit-touch-callout:none;
+}
+.camera:active {cursor:grabbing}
+.actor {
+  position:absolute;bottom:var(--feet);left:50%;width:100%;height:var(--size);
+  translate:calc(-50% + var(--x)) var(--y); transform-origin:50% 31%; scale:var(--zoom);
+  transition:scale .35s cubic-bezier(.22,1,.36,1); animation:entrance .46s ease-out;
+  pointer-events:none;
+}
+.actor::before {
+  content:""; position:absolute;inset:-4% 10% -6%;
+  background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--tone) 36%,transparent),transparent);
+  mix-blend-mode:screen;
+}
+.actor::after {
+  content:""; position:absolute; inset:95% 25% -4%; border-radius:50%; z-index:1;
+  background:radial-gradient(ellipse closest-side,#060212 15%,#0a0513ac 56%,transparent);
+}
+.body {position:relative;z-index:2;height:100%;display:flex;justify-content:center}
+.body img {
+  height:100%; max-width:none; width:auto; transform:scaleX(var(--flip));
+  filter:drop-shadow(0 2px 2px #04031188) drop-shadow(0 0 1px #ffeabd) drop-shadow(0 0 9px color-mix(in srgb,var(--tone) 58%,transparent));
+}
+.body img.fallback {height:66%;margin-top:auto;aspect-ratio:1;object-fit:cover;border-radius:50%}
+.seal {
+  position:absolute;top:99%; left:50%;
+  height:76%; aspect-ratio:1; transform:translate(-50%,-50%) scaleY(.185); border-radius:50%; color:var(--tone);
+  background:radial-gradient(closest-side,transparent 50%,color-mix(in srgb,currentColor 37%,transparent) 86%,transparent 99%);
+  filter:drop-shadow(0 0 8px currentColor);
+}
+.seal svg {height:100%; width:100%; animation:orbit 80s linear infinite;filter:drop-shadow(0 0 2px currentColor) brightness(1.25)}
+.particles i {
+  position:absolute; width:3px; height:4px; background:#ffbe76;box-shadow:0 0 8px 2px #ff5820;
+  bottom:9%; animation:fly 10s linear infinite;opacity:0;
+}
+.particles i:nth-child(3n) {background:var(--tone);box-shadow:0 0 7px 2px var(--tone); border-radius:50%;width:2px;height:2px}
+.particles i:nth-child(5n) {width:10px;height:5px;border-radius:80% 0 70% 0;background:#fc4138;box-shadow:0 0 7px #ff431c}
+.controls {
+  display:flex; align-items:center;position:absolute; bottom:var(--controls); left:var(--center); translate:-50% 0;
+  padding:3px;border:1px solid #f7d7c335; background:#0e0b12c2;backdrop-filter:blur(14px);border-radius:30px;
+  box-shadow:0 5px 25px #0003;
+}
+.controls button {display:grid;place-items:center;width:39px;height:36px;border-radius:22px;color:#f8efe6}
+.controls svg{width:17px;height:17px}
+.controls button:enabled:hover,.controls button[aria-pressed=true] {background:#fff2;color:var(--tone)}
+.controls button:disabled {opacity:.36}
+.viewport[data-focus=true] {--center:50%;--feet:18%;--size:73%;--controls:4%;height:100%}
+.viewport[data-focus=true] .camera {width:100%}
+.viewport[data-focus=true] .shade {background:linear-gradient(0deg,#0d0a0fe0,transparent 24%)}
+@keyframes orbit {to{rotate:360deg}}
+@keyframes entrance {from{opacity:0;filter:brightness(2)}}
+@keyframes arrive {from{opacity:.6}}
+@keyframes fly {
+  0% {transform:translate(0,0) rotate(0)}
+  22%,60% {opacity:.88}
+  100% {opacity:0;transform:translate(11vw,-80vh) rotate(520deg)}
+}
+@media (max-width:960px) {
+  .viewport {height:var(--scene);--center:62%;--size:69%;--feet:17%;--controls:2%}
+  .scenery {inset:0 -20% 0;background-position:40% center}
+  .shade {background:linear-gradient(0deg,#0d0c11 0%,transparent 26%,transparent 80%,#08050a8c),linear-gradient(90deg,#0c070eb3,transparent 64%)}
+  .camera {width:70%}
+  .controls button {width:39px;height:35px}
+  .camera {touch-action:pan-y}
+  .viewport[data-focus=true] .camera,.viewport[data-zoomed=true] .camera {touch-action:none}
+  .viewport[data-focus=true] {height:100dvh}
+  .viewport[data-focus=true] .scenery {background-position:center}
+  .viewport[data-focus=true] .actor {max-height:170vw}
+}
+@media(max-width:560px){
+  .viewport {--center:64%;--size:65%;--feet:19%}
+  .controls {left:50%}
+  .scenery {background-position:39% center}
+}
+@media(prefers-reduced-motion:reduce) {
+  .particles {display:none}
+  .scenery,.actor,.seal svg {animation:none;transition:none}
+}

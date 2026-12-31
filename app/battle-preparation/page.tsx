@@ -1,116 +1,15 @@
 "use client";
-import { portrait } from "@/lib/portrait";
 
 import Link from "next/link";
 import { Sparks } from "@/components/ArenaFrame";
 import { ArrowLeft, Plus, Swords, Bot, UsersRound } from "lucide-react";
-
 import { Button } from "@/components/ui/button";
-import { useEffect, useState } from "react";
-import { createBotTeam } from "@/lib/battleEngine/bot";
-import { usePathname, useRouter } from "next/navigation";
-import CharacterSelectionModal from "../../components/modals/CharacterSelectionModal";
-import { useSocketContext } from "@/context/SocketContext";
-import { PlayerType } from "@/app/types";
-
-type PlayerMap = {
-  [socketId: string]: PlayerType;
-};
-
-interface Player {
-  id: string;
-  name: string;
-  player: PlayerType;
-}
+import CharacterSelectionModal from "@/components/modals/CharacterSelectionModal";
+import { usePreparation } from "@/context/Preparation";
 
 export default function BattlePreparation() {
-  const solo = usePathname().replace(/\/$/, "") === "/solo";
-  const [botError, setBotError] = useState(false);
-  const [arena, setArena] = useState(false);
-  const [openModal, setOpenModal] = useState(false);
-  const [teams, setTeams] = useState<any[]>([]);
-  const router = useRouter();
-  const { socket, playerMap, setPlayerMap, myRoomId } = useSocketContext();
-
-  const myRole: PlayerType =
-    (socket?.id ? playerMap[socket.id] : undefined) ?? "Player 1";
-  const opponentRole: PlayerType =
-    myRole === "Player 1" ? "Player 2" : "Player 1";
-  const isHost = myRole === "Player 1";
-
-  useEffect(() => {
-    if (solo) {
-      const controller = new AbortController();
-      fetch(process.env.NEXT_PUBLIC_ANDROID === "1" ? "/roster.json" : "/api/characters", { signal: controller.signal })
-        .then(res => {
-          if (!res.ok) throw new Error("Roster unavailable");
-          return res.json();
-        })
-        .then(roster => {
-          const bot = createBotTeam(roster);
-          if (!controller.signal.aborted) setTeams(prev => [...prev.filter(t => t.player !== bot.player), bot]);
-        })
-        .catch(() => { if (!controller.signal.aborted) setBotError(true); });
-      return () => controller.abort();
-    }
-    if (!socket) return;
-
-    const handlePlayerJoined = ({ players }: { players: Player[] }) => {
-      const idToPlayerMap = players.reduce((acc: PlayerMap, { id, player }: Player) => {
-        acc[id] = player;
-        return acc;
-      }, {} as PlayerMap);
-      setPlayerMap(idToPlayerMap);
-    };
-
-    const handleTeamSelected = (incomingTeams: any[]) => {
-      setTeams(incomingTeams.map(team => ({
-        ...team, characters: team.characters.map((c: any) => portrait(c, "local")),
-      })));
-    };
-
-    const handleGoToBattle = (confirmedTeams: any[]) => {
-      localStorage.setItem("battleTeams", JSON.stringify(confirmedTeams));
-      router.push("/battle-page");
-    };
-
-    socket.on("playerJoined", handlePlayerJoined);
-    socket.on("teamSelected", handleTeamSelected);
-    socket.on("goToBattle", handleGoToBattle);
-
-    socket.emit("getTeams", myRoomId);
-    return () => {
-      socket.off("playerJoined", handlePlayerJoined);
-      socket.off("teamSelected", handleTeamSelected);
-      socket.off("goToBattle", handleGoToBattle);
-    };
-  }, [solo, socket, myRoomId, router, setPlayerMap]);
-
-  const handleOpenModal = () => {
-    setOpenModal(true);
-  };
-
-  const handleConfirmSelection = (player: string, characters: any[]) => {
-    if (solo) setTeams(prev => [...prev.filter(t => t.player !== player), { player, characters }]);
-    else socket?.emit("teamSelected", { characters: characters.map(c => portrait(c, "web")), roomId: myRoomId });
-    setOpenModal(false);
-  };
-
-  const myTeam = teams.find((t) => t.player === myRole);
-  const opponentTeam = teams.find((t) => t.player === opponentRole);
-  const myReady = Boolean(myTeam?.characters?.length === 4);
-  const opponentReady = Boolean(opponentTeam?.characters?.length === 4);
-  const bothReady = myReady && opponentReady;
-
-  const goToBattle = () => {
-    if (!isHost || !bothReady) return;
-    if (solo) {
-      sessionStorage.setItem("soloTeams", JSON.stringify(teams));
-      router.push(arena ? "/solo/arena" : "/solo/battle");
-      return;
-    }
-    if (socket?.connected) socket.emit("goToBattle", myRoomId);
-  };
+  const { solo, myRole, opponentRole, myTeam, isHost, myReady, opponentReady, bothReady,
+    battleStyle, setBattleStyle, goToBattle, handleOpenModal, loadError, selection } = usePreparation();
 
   return (
     <div className="arena-stage preparation">
@@ -131,20 +30,20 @@ export default function BattlePreparation() {
             const fighter = myTeam?.characters?.[i];
             return <button key={i} type="button" onClick={handleOpenModal}
               aria-label={"Choose fighters for slot " + (i + 1)}>
-              {fighter ? <img src={fighter.image} alt={fighter.name}/> : <Plus/>}
+              {fighter ? <img src={"image" in fighter ? fighter.image : undefined} alt={fighter.name}/> : <Plus/>}
               <span>0{i+1}</span>
               <strong>{fighter?.name ?? (i < 2 ? "Active" : "Reserve")}</strong>
             </button>;
           })}
         </div>
         <p>{myReady ? "First two fighters start on the field." : "Choose four fighters. Your first two lead the battle."}</p>
-        {botError && <p role="alert">Could not load bot. <a className="underline" href="/solo">Try again</a></p>}
-        {solo && <div role="group" aria-label="Battle style" className="mx-auto flex w-fit gap-1 rounded-lg border border-white/20 bg-black/60 p-1">
-          {["Cards","Arena"].map((label,i)=>
-            <button key={label} type="button" aria-pressed={arena===Boolean(i)}
+        {loadError && <p role="alert">Could not load fighters. <a className="underline" href="">Try again</a></p>}
+        <div role="group" aria-label="Battle style" className="mx-auto flex w-fit gap-1 rounded-lg border border-white/20 bg-black/60 p-1">
+          {["Arena","Cards"].map(label=>
+            <button key={label} type="button" aria-pressed={battleStyle === label}
               className="rounded-md px-4 py-2 text-sm font-bold text-white/80 aria-pressed:bg-[#ff6549] aria-pressed:text-black"
-              onClick={()=>setArena(Boolean(i))}>{label}</button>)}
-        </div>}
+              onClick={()=>setBattleStyle(label)}>{label}</button>)}
+        </div>
         <div className="lineup-actions">
           <Button className={myReady ? "adjust-team" : "arena-action"} onClick={handleOpenModal}>
             {myReady ? "Edit squad" : "Select characters"}
@@ -157,13 +56,7 @@ export default function BattlePreparation() {
         </div>
       </main>
 
-      <CharacterSelectionModal
-        initialTeam={myTeam?.characters}
-        open={openModal}
-        onClose={() => setOpenModal(false)}
-        onConfirm={handleConfirmSelection}
-        player={myRole}
-      />
+      {selection && <CharacterSelectionModal />}
     </div>
   );
 }

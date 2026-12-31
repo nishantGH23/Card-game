@@ -242,6 +242,8 @@ export type BaseStats = {
 export type Character = {
   arena?: {
     modelImage?: string;
+    customAura?: boolean;
+    designs?: { id: string; name: string; modelImage: string; facing?: "left" | "right" }[];
     modalImage?: string;
     facing?: "left" | "right";
     label?: string;

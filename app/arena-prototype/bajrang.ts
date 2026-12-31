@@ -1,3 +1,4 @@
+import { strikeTime } from "./strikeTime";
 type Brush=CanvasRenderingContext2D;
 export const BAJRANG_CONTACT=1830;
 const clamp=(x:number)=>Math.min(1,Math.max(0,x));
@@ -93,7 +94,7 @@ function slam(c:Brush,fist:HTMLImageElement,size:number,hit:number){
 }
 
 export function playBajrang(base:HTMLCanvasElement|null,poses:HTMLImageElement[]|undefined,
-  actor:string,id:string,critical:boolean){
+  actor:string,id:string,critical:boolean,windowMs?:number){
   const field=base?.parentElement;
   if(!field || !poses?.[0]?.naturalWidth || !poses[1]?.naturalWidth ||
     matchMedia("(prefers-reduced-motion: reduce)").matches)return;
@@ -129,7 +130,7 @@ export function playBajrang(base:HTMLCanvasElement|null,poses:HTMLImageElement[]
   };
   window.addEventListener("resize",stop);
   const draw=(now:number)=>{
-    const t=Math.max(0,now-start),hit=t-BAJRANG_CONTACT;
+    const t=strikeTime(now-start,BAJRANG_CONTACT,windowMs),hit=t-BAJRANG_CONTACT;
     if(hit>=820 || !canvas.isConnected)return stop();
     frame=requestAnimationFrame(draw);
     c.clearRect(0,0,box.width,box.height);

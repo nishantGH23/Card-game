@@ -1,3 +1,4 @@
+import { strikeTime } from "./strikeTime";
 type Brush = CanvasRenderingContext2D;
 const TAU = Math.PI*2;
 const MERGE = 1110;
@@ -78,7 +79,7 @@ function rupture(c:Brush,r:number,u:number,critical:boolean) {
   }
   c.restore();
 }
-export function playPurple(base:HTMLCanvasElement|null,actor:string,id:string,critical:boolean) {
+export function playPurple(base:HTMLCanvasElement|null,actor:string,id:string,critical:boolean,windowMs?:number) {
   const field=base?.parentElement;
   if(!field || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const caster=field.querySelector<HTMLElement>('[data-fighter="'+actor+'"]');
@@ -109,7 +110,7 @@ export function playPurple(base:HTMLCanvasElement|null,actor:string,id:string,cr
     canvas.remove();
   };
   const draw=(now:number)=>{
-    const t=Math.max(0,now-start), hit=t-PURPLE_CONTACT;
+    const t=strikeTime(now-start,PURPLE_CONTACT,windowMs), hit=t-PURPLE_CONTACT;
     if(hit>=780 || !canvas.isConnected) {cleanup();return}
     frame=requestAnimationFrame(draw);
     c.clearRect(0,0,w,h);

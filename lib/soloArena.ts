@@ -1,9 +1,10 @@
 import type { Character, Deck, Move, GameState } from "../app/types";
+import { resolveLook, type Look } from "./fighterStyle";
 import { cloneActive, hpMoveFailure, needsNeutralAttack, targetsFaintedFighter } from "./battleEngine/engine";
 
 export type Squad = {
   player: Deck["player"];
-  characters: {id:number; name:string; moves: Pick<Move,"id"|"name">[]}[];
+  characters: (Look & {id:number; name:string; moves: Pick<Move,"id"|"name">[]})[];
 };
 
 export function prepareArena(roster:Character[],teams:Squad[]):GameState {
@@ -19,7 +20,7 @@ export function prepareArena(roster:Character[],teams:Squad[]):GameState {
         new Set(selectedMoves).size!==selectedMoves.length) throw Error("Please update the move loadout.");
       return {
         deckid:(player==="Player 1"?"own-":"bot-")+index,player,
-        character:{...c,image:c.arena?.modalImage||c.image,selectedMoves},
+        character:{...c,arena:resolveLook(c.arena,pick).art,image:c.arena?.modalImage||c.image,selectedMoves},
         currentStats:{...c.stats}, maxHP:c.stats.hp,
       };
     });

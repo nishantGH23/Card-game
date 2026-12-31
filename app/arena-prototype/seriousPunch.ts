@@ -1,3 +1,4 @@
+import { strikeTime } from "./strikeTime";
 type Brush=CanvasRenderingContext2D;
 const DASH=930;
 export const SERIOUS_CONTACT=1330;
@@ -58,7 +59,7 @@ function pressure(c:Brush,r:number,u:number,critical:boolean){
 }
 
 export function playSeriousPunch(base:HTMLCanvasElement|null,poses:HTMLImageElement[]|undefined,
-  actor:string,id:string,critical:boolean){
+  actor:string,id:string,critical:boolean,windowMs?:number){
   const field=base?.parentElement;
   if(!field || !poses?.[0]?.naturalWidth || !poses[1]?.naturalWidth ||
     matchMedia("(prefers-reduced-motion: reduce)").matches)return;
@@ -93,7 +94,7 @@ export function playSeriousPunch(base:HTMLCanvasElement|null,poses:HTMLImageElem
   };
   window.addEventListener("resize",stop);
   const draw=(now:number)=>{
-    const t=Math.max(0,now-start),hit=t-SERIOUS_CONTACT;
+    const t=strikeTime(now-start,SERIOUS_CONTACT,windowMs),hit=t-SERIOUS_CONTACT;
     if(hit>=820 || !canvas.isConnected)return stop();
     frame=requestAnimationFrame(draw);
     c.clearRect(0,0,box.width,box.height);

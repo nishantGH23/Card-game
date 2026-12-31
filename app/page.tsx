@@ -2,15 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ChristmasScene, Greeting, SantaHat } from "./ChristmasScene";
-import { Download, Snowflake, BookOpen, ChevronsRight, DoorOpen, Plus, Swords, UserRound, UsersRound, X } from "lucide-react";
+import { FestivalSky, Greeting } from "./NewYearScene";
+import { Download, PartyPopper, BookOpen, ChevronsRight, DoorOpen, Plus, Swords, UserRound, UsersRound, X } from "lucide-react";
 import "./menu.css";
 
 function Title({ festive }: { festive: boolean }) {
   return <h1 aria-label="Anime Clash">
     <svg viewBox="-30 -12 496 255" aria-hidden="true" fillRule="evenodd">
       <g transform="translate(49 0) skewX(-15)">
-        <path fill="#fff9e9" d="M0 103 24 0H85L94 103H61L60 86H37L33 103ZM42 63H59L56 21H52Z
+        <path fill={festive ? "url(#champagne)" : "#fff9e9"} d="M0 103 24 0H85L94 103H61L60 86H37L33 103ZM42 63H59L56 21H52Z
           M100 103V0H136L156 48V0H186V103H151L130 55V103Z
           M192 0H225V103H192Z
           M231 103V0H272L286 46 301 0H341V103H311V48L296 92H275L261 48V103Z
@@ -22,9 +22,14 @@ function Title({ festive }: { festive: boolean }) {
           M348 0H380V40H402V0H435V108H402V68H380V108H348Z"/>
         <path fill="#ff4933" d="M-26 105 -3 29 -9 84Z M-45 105 -14 48 -32 100Z M175 236 444 220 378 231Z"/>
       </g>
-      <defs><linearGradient id="vermilion" x2="0" y2="1"><stop stopColor="#ff6341"/><stop offset="1" stopColor="#ee221b"/></linearGradient></defs>
+      <defs>
+        <linearGradient id="champagne" x2="0" y2="1">
+          <stop stopColor="#ffe5a4"/><stop offset=".36" stopColor="#fffdf3"/>
+          <stop offset=".68" stopColor="#fff6d7"/><stop offset="1" stopColor="#f9be63"/>
+        </linearGradient>
+        <linearGradient id="vermilion" x2="0" y2="1"><stop stopColor="#ff6341"/><stop offset="1" stopColor="#ee221b"/></linearGradient></defs>
     </svg>
-    {festive && <SantaHat/>}
+    {festive && <span className="logo-spark" aria-hidden="true"/>}
   </h1>;
 }
 
@@ -32,19 +37,19 @@ export default function LandingPage() {
   const rooms = useRef<HTMLDialogElement>(null);
   const [festive, setFestive] = useState(true);
   useEffect(() => {
-    try { setFestive(localStorage.getItem("christmasTheme") !== "off"); }
+    try { setFestive(localStorage.getItem("newYear2027Theme") !== "off"); }
     catch { /* Storage can be disabled in private browsing. */ }
   }, []);
   const toggleTheme = () => {
     setFestive(!festive);
-    try { localStorage.setItem("christmasTheme", festive ? "off" : "on"); }
+    try { localStorage.setItem("newYear2027Theme", festive ? "off" : "on"); }
     catch { /* The switch still works for this visit. */ }
   };
   return <main className={festive ? "title-screen festive" : "title-screen"}>
     <div className="title-art" aria-hidden="true"/>
-    {festive ? <ChristmasScene/> : <div className="cinders" aria-hidden="true">{Array.from({length:48},(_,i)=>
+    {festive ? <FestivalSky/> : <div className="cinders" aria-hidden="true">{Array.from({length:48},(_,i)=>
       <i key={i} style={{left:(i*37%101)+"%",top:(i*61%113)+"%",animationDelay:-i*.87+"s",animationDuration:5+i%9+"s"}}/>)}</div>}
-    <button className="season-toggle" type="button" role="switch" aria-checked={festive} aria-label="Christmas theme" title="Christmas theme" onClick={toggleTheme}><Snowflake size={21}/><span/></button>
+    <button className="season-toggle" type="button" role="switch" aria-checked={festive} aria-label="New Year theme" title="New Year theme" onClick={toggleTheme}><PartyPopper size={21} aria-hidden="true"/><span/></button>
     <Link className="book-link" href="/guide" aria-label="Game guide" title="Game guide"><BookOpen/></Link>
     <section>
       <Title festive={festive}/>

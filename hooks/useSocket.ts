@@ -4,7 +4,7 @@ import { io, Socket } from 'socket.io-client';
 
 export const useSocket = () => {
   const path = usePathname();
-  const multiplayer = ["/create-room-page", "/join-room-page", "/waiting-room", "/battle-preparation", "/battle-page"]
+  const multiplayer = ["/create-room-page", "/join-room-page", "/waiting-room", "/battle-preparation", "/battle-preparation/studio", "/battle-page", "/battle-page/arena"]
     .includes(path.replace(/\/$/, ""));
   const [socket, setSocket] = useState<Socket | null>(null);
 

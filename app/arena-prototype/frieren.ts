@@ -2,7 +2,7 @@ type Brush = CanvasRenderingContext2D;
 type Spell = "zoltraak" | "judradjim";
 type Hit = { x:number; y:number; radius:number; at:number; critical:boolean; target:HTMLElement; recoil?:Animation };
 export type SpellCast = {
-  aim:(target:string,critical:boolean,more:boolean)=>number|undefined;
+  aim:(target:string,critical:boolean,more:boolean,windowMs?:number)=>number|undefined;
   stop:()=>void;
 };
 const tau=Math.PI*2;
@@ -229,12 +229,12 @@ export function playSpell(base:HTMLCanvasElement|null,pose:HTMLImageElement|unde
       burst(c,h,t,storm);
     }
   };
-  return {stop,aim(id,critical,more){
+  return {stop,aim(id,critical,more,windowMs){
     const target=field.querySelector<HTMLElement>('[data-fighter="'+id+'"]');
     if(stopped || !target)return;
     const b=target.getBoundingClientRect();
     if(!b.height)return;
-    const delay=hits.length?850:storm?1510:1370;
+    const delay=windowMs??(hits.length?850:storm?1510:1370);
     const at=performance.now()-start+delay;
     hits.push({target,critical,at,x:b.left+b.width/2-box.left,y:b.top+b.height*.44-box.top,
       radius:Math.min(b.height*.43,box.width*.19)});

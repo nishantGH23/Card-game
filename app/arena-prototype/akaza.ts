@@ -1,3 +1,4 @@
+import { strikeTime } from "./strikeTime";
 import { drawCompass } from "@/lib/battleEngine/compassArt";
 
 type Brush = CanvasRenderingContext2D;
@@ -102,7 +103,7 @@ function impact(c:Brush,u:number,critical:boolean){
 }
 
 export function playAkaza(base:HTMLCanvasElement|null,poses:HTMLImageElement[]|undefined,
-  actor:string,id?:string,critical=false){
+  actor:string,id?:string,critical=false,windowMs?:number){
   const field=base?.parentElement;
   if(!field || !poses?.[0]?.naturalWidth || (id && !poses[1]?.naturalWidth) ||
     matchMedia("(prefers-reduced-motion: reduce)").matches)return;
@@ -136,7 +137,7 @@ export function playAkaza(base:HTMLCanvasElement|null,poses:HTMLImageElement[]|u
   };
   window.addEventListener("resize",stop);
   const draw=(now:number)=>{
-    const t=Math.max(0,now-start);
+    const t=strikeTime(now-start,PUNCH_CONTACT,windowMs);
     if(t>=duration || !canvas.isConnected)return stop();
     frame=requestAnimationFrame(draw);
     c.clearRect(0,0,box.width,box.height);

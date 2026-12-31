@@ -1,3 +1,4 @@
+import { strikeTime } from "./strikeTime";
 type Brush = CanvasRenderingContext2D;
 const RELEASE = 1320;
 export const FUGA_CONTACT = RELEASE+470;
@@ -104,7 +105,7 @@ function detonate(c:Brush,u:number,ground:number,critical:boolean){
 }
 
 export function playFuga(base:HTMLCanvasElement|null,pose:HTMLImageElement|undefined,
-  actor:string,id:string,critical:boolean) {
+  actor:string,id:string,critical:boolean,windowMs?:number) {
   const field=base?.parentElement;
   if(!field || !pose?.naturalWidth || matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const source=field.querySelector<HTMLElement>('[data-fighter="'+actor+'"]');
@@ -140,7 +141,7 @@ export function playFuga(base:HTMLCanvasElement|null,pose:HTMLImageElement|undef
     overlay.remove();
   }
   const draw=(now:number)=>{
-    const t=Math.max(0,now-start), hit=t-FUGA_CONTACT;
+    const t=strikeTime(now-start,FUGA_CONTACT,windowMs), hit=t-FUGA_CONTACT;
     if(hit>=810 || !overlay.isConnected)return stop();
     frame=requestAnimationFrame(draw);
     c.clearRect(0,0,box.width,box.height);
